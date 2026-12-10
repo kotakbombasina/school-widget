@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg_dark"
+    android:orientation="horizontal"
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp"
+    android:paddingTop="9dp"
+    android:paddingBottom="9dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical">
+            <LinearLayout
+                android:id="@+id/row1"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp">
+
+                <TextView
+                    android:id="@+id/tv_t1"
+                    android:layout_width="27dp"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:fontFeatureSettings="'tnum'"
+                    android:text="08:30"
+                    android:textColor="@color/widget_dim"
+                    android:textSize="7.5sp" />
+
+                <ImageView
+                    android:id="@+id/iv_i1"
+                    android:layout_width="11dp"
+                    android:layout_height="11dp"
+                    android:layout_marginStart="3dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_subject_russian"
+                    android:tint="@color/widget_muted" />
+
+                <TextView
+                    android:id="@+id/tv_n1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Русский язык"
+                    android:textColor="@color/widget_text"
+                    android:textSize="8.5sp" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/row2"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp">
+
+                <TextView
+                    android:id="@+id/tv_t2"
+                    android:layout_width="27dp"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:fontFeatureSettings="'tnum'"
+                    android:text="08:30"
+                    android:textColor="@color/widget_dim"
+                    android:textSize="7.5sp" />
+
+                <ImageView
+                    android:id="@+id/iv_i2"
+                    android:layout_width="11dp"
+                    android:layout_height="11dp"
+                    android:layout_marginStart="3dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_subject_russian"
+                    android:tint="@color/widget_muted" />
+
+                <TextView
+                    android:id="@+id/tv_n2"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Русский язык"
+                    android:textColor="@color/widget_text"
+                    android:textSize="8.5sp" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/row3"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp">
+
+                <TextView
+                    android:id="@+id/tv_t3"
+                    android:layout_width="27dp"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:fontFeatureSettings="'tnum'"
+                    android:text="08:30"
+                    android:textColor="@color/widget_dim"
+                    android:textSize="7.5sp" />
+
+                <ImageView
+                    android:id="@+id/iv_i3"
+                    android:layout_width="11dp"
+                    android:layout_height="11dp"
+                    android:layout_marginStart="3dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_subject_russian"
+                    android:tint="@color/widget_muted" />
+
+                <TextView
+                    android:id="@+id/tv_n3"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Русский язык"
+                    android:textColor="@color/widget_text"
+                    android:textSize="8.5sp" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/row4"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp">
+
+                <TextView
+                    android:id="@+id/tv_t4"
+                    android:layout_width="27dp"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:fontFeatureSettings="'tnum'"
+                    android:text="08:30"
+                    android:textColor="@color/widget_dim"
+                    android:textSize="7.5sp" />
+
+                <ImageView
+                    android:id="@+id/iv_i4"
+                    android:layout_width="11dp"
+                    android:layout_height="11dp"
+                    android:layout_marginStart="3dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_subject_russian"
+                    android:tint="@color/widget_muted" />
+
+                <TextView
+                    android:id="@+id/tv_n4"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Русский язык"
+                    android:textColor="@color/widget_text"
+                    android:textSize="8.5sp" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/row5"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp">
+
+                <TextView
+                    android:id="@+id/tv_t5"
+                    android:layout_width="27dp"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:fontFeatureSettings="'tnum'"
+                    android:text="08:30"
+                    android:textColor="@color/widget_dim"
+                    android:textSize="7.5sp" />
+
+                <ImageView
+                    android:id="@+id/iv_i5"
+                    android:layout_width="11dp"
+                    android:layout_height="11dp"
+                    android:layout_marginStart="3dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_subject_russian"
+                    android:tint="@color/widget_muted" />
+
+                <TextView
+                    android:id="@+id/tv_n5"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Русский язык"
+                    android:textColor="@color/widget_text"
+                    android:textSize="8.5sp" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/row6"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp">
+
+                <TextView
+                    android:id="@+id/tv_t6"
+                    android:layout_width="27dp"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:fontFeatureSettings="'tnum'"
+                    android:text="08:30"
+                    android:textColor="@color/widget_dim"
+                    android:textSize="7.5sp" />
+
+                <ImageView
+                    android:id="@+id/iv_i6"
+                    android:layout_width="11dp"
+                    android:layout_height="11dp"
+                    android:layout_marginStart="3dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_subject_russian"
+                    android:tint="@color/widget_muted" />
+
+                <TextView
+                    android:id="@+id/tv_n6"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Русский язык"
+                    android:textColor="@color/widget_text"
+                    android:textSize="8.5sp" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/row7"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp">
+
+                <TextView
+                    android:id="@+id/tv_t7"
+                    android:layout_width="27dp"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:fontFeatureSettings="'tnum'"
+                    android:text="08:30"
+                    android:textColor="@color/widget_dim"
+                    android:textSize="7.5sp" />
+
+                <ImageView
+                    android:id="@+id/iv_i7"
+                    android:layout_width="11dp"
+                    android:layout_height="11dp"
+                    android:layout_marginStart="3dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_subject_russian"
+                    android:tint="@color/widget_muted" />
+
+                <TextView
+                    android:id="@+id/tv_n7"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Русский язык"
+                    android:textColor="@color/widget_text"
+                    android:textSize="8.5sp" />
+            </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="7dp"
+        android:layout_marginEnd="9dp"
+        android:background="#1AFFFFFF" />
+
+    <LinearLayout
+        android:layout_width="98dp"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_date"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.1"
+            android:maxLines="1"
+            android:text="СР · 10 ДЕК"
+            android:textAllCaps="true"
+            android:textColor="@color/widget_muted"
+            android:textSize="7.5sp" />
+
+        <TextView
+            android:id="@+id/tv_subject"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="2"
+            android:text="Информатика"
+            android:textColor="@color/widget_text"
+            android:textSize="10sp" />
+
+        <Chronometer
+            android:id="@+id/chrono"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="-0.03"
+            android:format="%s"
+            android:textColor="@color/widget_accent"
+            android:textSize="19sp" />
+
+        <TextView
+            android:id="@+id/tv_label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="до конца · 12:05"
+            android:textColor="@color/widget_dim"
+            android:textSize="7sp" />
+
+        <ProgressBar
+            android:id="@+id/pb"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_marginTop="7dp"
+            android:max="100"
+            android:progress="60"
+            android:progressDrawable="@drawable/widget_progress" />
+
+        <TextView
+            android:id="@+id/tv_next"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="7dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:text="перемена 10 мин"
+            android:textColor="@color/widget_faint"
+            android:textSize="7sp" />
+    </LinearLayout>
+</LinearLayout>
