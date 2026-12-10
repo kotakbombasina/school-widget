@@ -14,11 +14,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.Image
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,9 +33,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.window.Dialog
+import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ru.schoolvidget.R
 import ru.schoolvidget.data.AppSettings
 import ru.schoolvidget.data.WidgetTheme
 
@@ -44,6 +52,11 @@ fun SettingsScreen(
     onResetSchedule: () -> Unit,
 ) {
     val context = LocalContext.current
+    val eggs = remember {
+        listOf(R.drawable.egg_1, R.drawable.egg_2, R.drawable.egg_3, R.drawable.egg_4, R.drawable.egg_5)
+    }
+    var versionTaps by remember { mutableStateOf(0) }
+    var egg by remember { mutableStateOf<Int?>(null) }
     var accentDialog by remember { mutableStateOf(false) }
     var confirmReset by remember { mutableStateOf(false) }
 
@@ -130,13 +143,44 @@ fun SettingsScreen(
                 text = "Версия 1.3",
                 color = Muted,
                 fontSize = 12.sp,
-                modifier = Modifier.padding(start = 20.dp, top = 28.dp),
+                modifier = Modifier
+                    .padding(start = 20.dp, top = 28.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .clickable {
+                        versionTaps++
+                        if (versionTaps >= 5) {
+                            versionTaps = 0
+                            egg = eggs.random()
+                        }
+                    }
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
             )
             Text(
                 text = "Школьный виджет by Kotobomba | tt: kotakbombasina",
                 color = Faint,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(start = 20.dp, top = 4.dp, bottom = 20.dp),
+            )
+        }
+    }
+
+    LaunchedEffect(egg) {
+        if (egg != null) {
+            delay(5000)
+            egg = null
+        }
+    }
+
+    val currentEgg = egg
+    if (currentEgg != null) {
+        Dialog(onDismissRequest = { egg = null }) {
+            Image(
+                painter = painterResource(currentEgg),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp)),
             )
         }
     }
@@ -215,6 +259,7 @@ fun SettingsScreen(
 }
 
 @Composable
+    // Пасхалка 3 из 3. Удачи в поисках!
 private fun SettingRow(
     title: String,
     value: String,

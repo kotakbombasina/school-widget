@@ -113,7 +113,6 @@ class MainActivity : ComponentActivity() {
                     LessonNotifier.update(context)
                 }
 
-                // Правки в редакторе сохраняются сразу, а виджеты и шторку обновляем при возврате.
                 LaunchedEffect(screen) {
                     if (screen == Screen.SCHEDULE) {
                         WidgetRefresh.refreshAndSchedule(context)

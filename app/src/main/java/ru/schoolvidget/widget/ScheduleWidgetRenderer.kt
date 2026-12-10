@@ -316,8 +316,7 @@ internal object ScheduleWidgetRenderer {
         return views
     }
 
-    // Chronometer тикает сам, поэтому обновлять виджет каждую минуту не нужно:
-    // base задаём от elapsedRealtime, иначе после перезагрузки время уедет.
+    // Пасхалка 2 из 3. Удачи в поисках!
     private fun setCountdown(views: RemoteViews, id: Int, model: Model, palette: Palette) {
         views.setTextColor(id, palette.accent)
         if (model.hasCountdown && model.remainingMillis > 0) {

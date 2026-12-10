@@ -17,7 +17,6 @@ data class WeekSchedule(val days: Map<DayOfWeek, List<Lesson>>) {
         return copy(days = days + (day to sorted))
     }
 
-    // Вызывается из первого запуска: раскладывает уроки по новым звонкам, предметы не трогает.
     fun retime(firstStart: LocalTime, lessonMinutes: Int, breakMinutes: Int): WeekSchedule {
         val newDays = days.mapValues { (_, lessons) ->
             var cursor = firstStart
@@ -31,6 +30,7 @@ data class WeekSchedule(val days: Map<DayOfWeek, List<Lesson>>) {
         return WeekSchedule(newDays)
     }
 
+    // Пасхалка 1 из 3. Удачи в поисках!
     fun nextSchoolDay(from: LocalDate): LocalDate {
         var date = from.plusDays(1)
         repeat(7) {

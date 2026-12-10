@@ -22,8 +22,6 @@ object WidgetRefresh {
         scheduleBoundary(context)
     }
 
-    // Будим виджет только на границах: конец урока, звонок, начало следующего дня.
-    // Частые апдейты Android придушит, а точность внутри урока даёт Chronometer.
     fun scheduleBoundary(context: Context) {
         val now = LocalDateTime.now()
         val date = now.toLocalDate()

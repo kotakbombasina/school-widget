@@ -93,7 +93,6 @@ object LessonNotifier {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        // setWhen + chronometerCountDown рисуют в шторке живой отсчёт без наших обновлений.
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_school_schedule)
             .setContentTitle(title)
