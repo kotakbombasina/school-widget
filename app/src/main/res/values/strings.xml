@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Школьный виджет</string>
+
+    <string name="widget_description_1x2">Обратный отсчёт до конца урока</string>
+    <string name="widget_description_2x2">Текущий урок, таймер и следующий урок</string>
+    <string name="widget_description_2x3">Текущий урок и ближайшие уроки дня</string>
+
+</resources>
