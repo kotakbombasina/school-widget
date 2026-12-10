@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,12 +40,16 @@ import androidx.compose.runtime.setValue
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import android.app.Activity
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import ru.schoolvidget.data.AppSettings
 import ru.schoolvidget.data.SettingsStore
+import ru.schoolvidget.data.WidgetTheme
 import ru.schoolvidget.notify.LessonNotifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,6 +68,7 @@ import ru.schoolvidget.data.WeekSchedule
 import ru.schoolvidget.widget.WidgetRefresh
 import ru.schoolvidget.logic.NowState
 import ru.schoolvidget.logic.ScheduleEngine
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -82,10 +88,23 @@ class MainActivity : ComponentActivity() {
         LessonNotifier.ensureChannel(this)
         val forceOnboarding = intent?.getBooleanExtra("force_onboarding", false) == true
         setContent {
-            SchoolVidgetTheme {
-                val context = LocalContext.current
-                var week by remember { mutableStateOf(ScheduleStore.load(context)) }
-                var settings by remember { mutableStateOf(SettingsStore.load(context)) }
+            val context = LocalContext.current
+            var week by remember { mutableStateOf(ScheduleStore.load(context)) }
+            var settings by remember { mutableStateOf(SettingsStore.load(context)) }
+
+            val light = settings.theme == WidgetTheme.LIGHT
+            val view = LocalView.current
+            LaunchedEffect(light) {
+                val window = (view.context as? Activity)?.window ?: return@LaunchedEffect
+                val controller = WindowCompat.getInsetsController(window, view)
+                controller.isAppearanceLightStatusBars = light
+                controller.isAppearanceLightNavigationBars = light
+            }
+
+            SchoolVidgetTheme(
+                accent = settings.accent,
+                light = light,
+            ) {
                 var screen by remember {
                     mutableStateOf(
                         if (!forceOnboarding && (settings.onboarded || ScheduleStore.hasSaved(context))) {
@@ -127,6 +146,7 @@ class MainActivity : ComponentActivity() {
                     LessonNotifier.update(context)
                 }
 
+                Box(modifier = Modifier.fillMaxSize().background(Bg)) {
                 Scaffold(
                     containerColor = Color.Transparent,
                     bottomBar = {
@@ -166,7 +186,14 @@ class MainActivity : ComponentActivity() {
 
                             Screen.SETTINGS -> SettingsScreen(
                                 settings = settings,
+                                week = week,
                                 onChange = { applySettings(it) },
+                                onImport = { imported ->
+                                    week = imported
+                                    ScheduleStore.save(context, imported)
+                                    WidgetRefresh.refreshAndSchedule(context)
+                                    LessonNotifier.update(context)
+                                },
                                 onOpenEditor = { screen = Screen.EDITOR },
                                 onResetSchedule = {
                                     ScheduleStore.reset(context)
@@ -179,6 +206,7 @@ class MainActivity : ComponentActivity() {
                             Screen.SCHEDULE -> ScheduleScreen(week = week)
                         }
                     }
+                }
                 }
             }
         }
@@ -195,6 +223,8 @@ private fun ScheduleScreen(week: WeekSchedule) {
         }
     }
 
+    var weekMode by remember { mutableStateOf(false) }
+
     val date = now.toLocalDate()
     val lessons = remember(week, date) { week.forDate(date) }
     val state = ScheduleEngine.resolve(week, date, now.toLocalTime())
@@ -204,15 +234,24 @@ private fun ScheduleScreen(week: WeekSchedule) {
         modifier = Modifier
             .fillMaxSize()
             .background(
-                Brush.verticalGradient(
-                    listOf(Color(0xFF141B29), Color(0xFF0B0F16)),
-                ),
+                Brush.verticalGradient(listOf(Surface1, Bg)),
             )
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         Header(now = now, date = date)
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ViewTab("Сегодня", !weekMode) { weekMode = false }
+            ViewTab("Неделя", weekMode) { weekMode = true }
+        }
+
+        if (weekMode) {
+            WeekScreen(week = week, today = date)
+            return@Column
+        }
+
         val nextIndex = if (next != null) lessons.indexOf(next) else -1
         val breakBefore = if (nextIndex > 0) {
             java.time.Duration.between(lessons[nextIndex - 1].end, next!!.start).toMinutes()
@@ -347,7 +386,7 @@ private fun HeroCard(state: NowState, next: Lesson?, breakBefore: Long?) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
             .background(Surface1)
-            .border(1.dp, Color(0xFF212A3B), RoundedCornerShape(26.dp))
+            .border(1.dp, Surface2, RoundedCornerShape(26.dp))
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -358,10 +397,10 @@ private fun HeroCard(state: NowState, next: Lesson?, breakBefore: Long?) {
                     .clip(RoundedCornerShape(16.dp))
                     .background(
                         Brush.linearGradient(
-                            listOf(Color(0x477C9CFF), Color(0x1A7C9CFF)),
+                            listOf(Accent.copy(alpha = 0.28f), Accent.copy(alpha = 0.10f)),
                         ),
                     )
-                    .border(1.dp, Color(0x3D7C9CFF), RoundedCornerShape(16.dp)),
+                    .border(1.dp, Accent.copy(alpha = 0.24f), RoundedCornerShape(16.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 if (icon != 0) {
@@ -398,7 +437,7 @@ private fun HeroCard(state: NowState, next: Lesson?, breakBefore: Long?) {
                     .height(6.dp)
                     .clip(RoundedCornerShape(99.dp)),
                 color = Accent,
-                trackColor = Color(0xFF333D52),
+                trackColor = Surface2,
             )
         }
 
@@ -425,7 +464,7 @@ private fun HeroCard(state: NowState, next: Lesson?, breakBefore: Long?) {
 @Composable
 private fun LessonRow(lesson: Lesson, number: Int, isNow: Boolean, isPast: Boolean) {
     val alpha = if (isPast) 0.45f else 1f
-    val background = if (isNow) Color(0x337C9CFF) else Color.Transparent
+    val background = if (isNow) Accent.copy(alpha = 0.15f) else Color.Transparent
 
     Row(
         modifier = Modifier
@@ -434,7 +473,7 @@ private fun LessonRow(lesson: Lesson, number: Int, isNow: Boolean, isPast: Boole
             .background(background)
             .then(
                 if (isNow) {
-                    Modifier.border(1.dp, Color(0x407C9CFF), RoundedCornerShape(14.dp))
+                    Modifier.border(1.dp, Accent.copy(alpha = 0.25f), RoundedCornerShape(14.dp))
                 } else {
                     Modifier
                 },
@@ -498,7 +537,7 @@ private fun formatRemaining(totalSeconds: Long): String {
 @Composable
 private fun BottomBar(current: Screen, accent: Int, onSelect: (Screen) -> Unit) {
     NavigationBar(
-        containerColor = Color(0xFF0E131C),
+        containerColor = Surface1,
         tonalElevation = 0.dp,
     ) {
         TabItem(Screen.SCHEDULE, "Главная", R.drawable.ic_tab_home, current, accent, onSelect)
@@ -535,4 +574,85 @@ private fun RowScope.TabItem(
             unselectedTextColor = Muted,
         ),
     )
+}
+
+@Composable
+private fun ViewTab(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (selected) Accent else Surface2)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 7.dp),
+    ) {
+        Text(
+            text = text,
+            color = if (selected) Color(0xFF0B1020) else Muted,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
+}
+
+@Composable
+private fun WeekScreen(week: WeekSchedule, today: LocalDate) {
+    val days = listOf(
+        DayOfWeek.MONDAY to "Понедельник",
+        DayOfWeek.TUESDAY to "Вторник",
+        DayOfWeek.WEDNESDAY to "Среда",
+        DayOfWeek.THURSDAY to "Четверг",
+        DayOfWeek.FRIDAY to "Пятница",
+        DayOfWeek.SATURDAY to "Суббота",
+        DayOfWeek.SUNDAY to "Воскресенье",
+    )
+
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        days.forEach { (day, title) ->
+            val lessons = week.lessons(day)
+            val isToday = day == today.dayOfWeek
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = title,
+                    color = if (isToday) Accent else Dim,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 1.4.sp,
+                )
+                if (lessons.isEmpty()) {
+                    Text("нет уроков", color = Faint, fontSize = 12.sp)
+                } else {
+                    lessons.forEach { lesson ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (isToday) Accent.copy(alpha = 0.10f) else Color.Transparent)
+                                .padding(horizontal = 8.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "${lesson.start}",
+                                color = Dim,
+                                fontSize = 12.sp,
+                                modifier = Modifier.width(42.dp),
+                            )
+                            Text(
+                                text = lesson.subject.title,
+                                color = if (isToday) Ink else InkSoft,
+                                fontSize = 13.sp,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (lesson.room != null) {
+                                Text(lesson.room!!, color = Faint, fontSize = 11.sp)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

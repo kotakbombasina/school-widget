@@ -80,9 +80,7 @@ fun EditorScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(listOf(Color(0xFF141B29), Color(0xFF0B0F16))),
-            )
+            .background(Bg)
             .padding(horizontal = 18.dp, vertical = 10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -403,7 +401,7 @@ private fun SubjectPickerDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
-                            .background(if (active) Color(0x337C9CFF) else Color.Transparent)
+                            .background(if (active) Accent.copy(alpha = 0.15f) else Color.Transparent)
                             .clickable { onPick(subject) }
                             .padding(horizontal = 10.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,

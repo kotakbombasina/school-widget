@@ -45,7 +45,7 @@ fun OnboardingScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF1B2434), Color(0xFF0B0F16))))
+            .background(Brush.verticalGradient(listOf(Surface1, Bg)))
             .padding(horizontal = 24.dp, vertical = 18.dp),
     ) {
         Spacer(Modifier.height(18.dp))

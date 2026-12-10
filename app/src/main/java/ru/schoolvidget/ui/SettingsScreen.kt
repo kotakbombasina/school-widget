@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Image
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,6 +31,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.platform.LocalContext
 import android.content.Intent
 import android.net.Uri
@@ -41,13 +44,19 @@ import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.schoolvidget.R
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import ru.schoolvidget.data.AppSettings
+import ru.schoolvidget.data.ScheduleCodec
+import ru.schoolvidget.data.WeekSchedule
 import ru.schoolvidget.data.WidgetTheme
 
 @Composable
 fun SettingsScreen(
     settings: AppSettings,
+    week: WeekSchedule,
     onChange: (AppSettings) -> Unit,
+    onImport: (WeekSchedule) -> Unit,
     onOpenEditor: () -> Unit,
     onResetSchedule: () -> Unit,
 ) {
@@ -58,6 +67,13 @@ fun SettingsScreen(
     var versionTaps by remember { mutableStateOf(0) }
     var egg by remember { mutableStateOf<Int?>(null) }
     var accentDialog by remember { mutableStateOf(false) }
+    var shareDialog by remember { mutableStateOf(false) }
+    var importFailed by remember { mutableStateOf(false) }
+
+    val scanner = rememberLauncherForActivityResult(ScanContract()) { result ->
+        val parsed = result.contents?.let { ScheduleCodec.decode(it) }
+        if (parsed != null) onImport(parsed) else importFailed = true
+    }
     var confirmReset by remember { mutableStateOf(false) }
 
     Column(
@@ -79,7 +95,7 @@ fun SettingsScreen(
             )
 
             SettingRow(
-                title = "Тема виджета",
+                title = "Тема",
                 value = if (settings.theme == WidgetTheme.DARK) "Тёмная" else "Светлая",
                 divider = true,
                 onClick = {
@@ -118,6 +134,27 @@ fun SettingsScreen(
             )
 
             SettingRow(
+                title = "Поделиться расписанием",
+                value = "QR",
+                divider = true,
+                onClick = { shareDialog = true },
+            )
+
+            SettingRow(
+                title = "Загрузить по QR",
+                value = "",
+                divider = true,
+                onClick = {
+                    scanner.launch(
+                        ScanOptions()
+                            .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+                            .setPrompt("Наведите на QR с расписанием")
+                            .setBeepEnabled(false),
+                    )
+                },
+            )
+
+            SettingRow(
                 title = "GitHub",
                 value = "kotakbombasina/school-widget",
                 divider = true,
@@ -140,7 +177,7 @@ fun SettingsScreen(
             )
 
             Text(
-                text = "Версия 1.3",
+                text = "Версия 1.4",
                 color = Muted,
                 fontSize = 12.sp,
                 modifier = Modifier
@@ -183,6 +220,51 @@ fun SettingsScreen(
                     .clip(RoundedCornerShape(18.dp)),
             )
         }
+    }
+
+    if (shareDialog) {
+        val qr = remember(week) { Qr.bitmap(ScheduleCodec.encode(week)) }
+        AlertDialog(
+            onDismissRequest = { shareDialog = false },
+            title = { Text("Расписание в QR", color = Ink, fontSize = 17.sp) },
+            text = {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Image(
+                        bitmap = qr.asImageBitmap(),
+                        contentDescription = null,
+                        modifier = Modifier.size(260.dp),
+                    )
+                    Text(
+                        "Сканируется в этом же приложении: Настройки → «Загрузить по QR»",
+                        color = Muted,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(top = 10.dp),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { shareDialog = false }) { Text("Закрыть", color = Dim) }
+            },
+            containerColor = Surface1,
+        )
+    }
+
+    if (importFailed) {
+        AlertDialog(
+            onDismissRequest = { importFailed = false },
+            title = { Text("Не получилось", color = Ink, fontSize = 17.sp) },
+            text = {
+                Text(
+                    "Это не QR с расписанием Школьного виджета.",
+                    color = Muted,
+                    fontSize = 13.sp,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { importFailed = false }) { Text("Понятно", color = Accent) }
+            },
+            containerColor = Surface1,
+        )
     }
 
     if (accentDialog) {
@@ -308,7 +390,7 @@ private fun SettingRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(1.dp)
-                    .background(Color(0xFF1B2230)),
+                    .background(Surface2),
             )
         }
     }
