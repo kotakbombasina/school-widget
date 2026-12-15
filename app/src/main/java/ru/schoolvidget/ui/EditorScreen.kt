@@ -44,6 +44,7 @@ import ru.schoolvidget.data.Lesson
 import ru.schoolvidget.data.Subject
 import ru.schoolvidget.data.WeekSchedule
 import java.time.DayOfWeek
+import java.time.Duration
 import java.time.LocalTime
 import java.util.Locale
 
@@ -67,6 +68,16 @@ private val DAY_SHORT = mapOf(
     DayOfWeek.SUNDAY to "Вс",
 )
 
+private val DAY_FULL = mapOf(
+    DayOfWeek.MONDAY to "Понедельник",
+    DayOfWeek.TUESDAY to "Вторник",
+    DayOfWeek.WEDNESDAY to "Среда",
+    DayOfWeek.THURSDAY to "Четверг",
+    DayOfWeek.FRIDAY to "Пятница",
+    DayOfWeek.SATURDAY to "Суббота",
+    DayOfWeek.SUNDAY to "Воскресенье",
+)
+
 @Composable
 fun EditorScreen(
     week: WeekSchedule,
@@ -75,6 +86,8 @@ fun EditorScreen(
     var day by remember { mutableStateOf(DayOfWeek.MONDAY) }
     var draft by remember { mutableStateOf<Draft?>(null) }
     var subjectPicker by remember { mutableStateOf(false) }
+    var confirmReset by remember { mutableStateOf(false) }
+    var copyDayDialog by remember { mutableStateOf(false) }
     val lessons = week.lessons(day)
 
     Column(
@@ -84,8 +97,11 @@ fun EditorScreen(
             .padding(horizontal = 18.dp, vertical = 10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { copyDayDialog = true }) {
+                Text("Копировать день", color = Dim, fontSize = 13.sp)
+            }
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = { onChange(WeekSchedule.default()) }) {
+            TextButton(onClick = { confirmReset = true }) {
                 Text("Сбросить", color = Dim, fontSize = 13.sp)
             }
         }
@@ -200,6 +216,20 @@ fun EditorScreen(
                 }
                 draft = null
             },
+            onDuplicate = {
+                val minutes = Duration.between(currentDraft.start, currentDraft.end)
+                    .toMinutes()
+                    .takeIf { it > 0 } ?: 45
+                val start = currentDraft.end.plusMinutes(10)
+                val copy = Lesson(
+                    subject = currentDraft.subject,
+                    start = start,
+                    end = start.plusMinutes(minutes),
+                    room = currentDraft.room.trim().ifBlank { null },
+                )
+                onChange(week.with(day, lessons + copy))
+                draft = null
+            },
             onSave = {
                 val safeEnd = if (currentDraft.end <= currentDraft.start) {
                     currentDraft.start.plusMinutes(45)
@@ -222,6 +252,80 @@ fun EditorScreen(
                 draft = null
             },
             onDismiss = { draft = null },
+        )
+    }
+
+    if (confirmReset) {
+        AlertDialog(
+            onDismissRequest = { confirmReset = false },
+            title = { Text("Сбросить расписание?", color = Ink, fontSize = 18.sp) },
+            text = {
+                Text(
+                    "Все уроки и время заменятся примером. Отменить это нельзя.",
+                    color = Muted,
+                    fontSize = 13.sp,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmReset = false
+                    onChange(WeekSchedule.default())
+                }) {
+                    Text("Сбросить", color = Color(0xFFFF8A80), fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmReset = false }) { Text("Отмена", color = Dim) }
+            },
+            containerColor = Surface1,
+        )
+    }
+
+    if (copyDayDialog) {
+        AlertDialog(
+            onDismissRequest = { copyDayDialog = false },
+            title = { Text("Копировать день", color = Ink, fontSize = 18.sp) },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Text(
+                        text = if (lessons.isEmpty()) {
+                            "В «${DAY_FULL.getValue(day)}» нет уроков — копировать нечего."
+                        } else {
+                            "Уроки из «${DAY_FULL.getValue(day)}» заменят расписание выбранного дня."
+                        },
+                        color = Muted,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                    DayOfWeek.entries.filter { it != day }.forEach { target ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable(enabled = lessons.isNotEmpty()) {
+                                    onChange(week.with(target, lessons))
+                                    copyDayDialog = false
+                                }
+                                .padding(horizontal = 10.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = DAY_FULL.getValue(target),
+                                color = InkSoft,
+                                fontSize = 14.sp,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (lessons.isNotEmpty()) {
+                                Text("›", color = Dim, fontSize = 18.sp)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { copyDayDialog = false }) { Text("Закрыть", color = Dim) }
+            },
+            containerColor = Surface1,
         )
     }
 }
@@ -274,6 +378,7 @@ private fun LessonDialog(
     onPickSubject: () -> Unit,
     onDraftChange: (Draft) -> Unit,
     onDelete: () -> Unit,
+    onDuplicate: () -> Unit,
     onSave: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -360,8 +465,13 @@ private fun LessonDialog(
                 )
 
                 if (draft.index >= 0) {
-                    TextButton(onClick = onDelete, modifier = Modifier.padding(top = 4.dp)) {
-                        Text("Удалить урок", color = Color(0xFFFF8A80), fontSize = 13.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = onDuplicate, modifier = Modifier.padding(top = 4.dp)) {
+                            Text("Дублировать", color = Accent, fontSize = 13.sp)
+                        }
+                        TextButton(onClick = onDelete, modifier = Modifier.padding(top = 4.dp)) {
+                            Text("Удалить урок", color = Color(0xFFFF8A80), fontSize = 13.sp)
+                        }
                     }
                 }
             }

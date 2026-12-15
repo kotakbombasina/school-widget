@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import ru.schoolvidget.data.ScheduleStore
+import ru.schoolvidget.notify.LessonNotifier
 import ru.schoolvidget.logic.NowState
 import ru.schoolvidget.logic.ScheduleEngine
 import java.time.LocalDate
@@ -78,5 +79,6 @@ object WidgetRefresh {
 class WidgetRefreshReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         WidgetRefresh.refreshAndSchedule(context)
+        LessonNotifier.update(context)
     }
 }

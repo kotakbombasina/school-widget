@@ -12,8 +12,8 @@ android {
         applicationId = "ru.schoolvidget"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.4"
+        versionCode = 5
+        versionName = "1.5"
     }
 
     buildTypes {

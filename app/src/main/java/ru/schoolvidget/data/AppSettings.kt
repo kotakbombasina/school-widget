@@ -21,9 +21,12 @@ data class AppSettings(
             0xFFFF9F0A.toInt(),
             0xFFFF6B8A.toInt(),
             0xFFA78BFA.toInt(),
+            0xFF8B96AB.toInt(),
+            0xFFFFFFFF.toInt(),
         )
         val ACCENT_NAMES = listOf(
             "Лаванда", "Синий", "Зелёный", "Оранжевый", "Розовый", "Фиолетовый",
+            "Серый", "Белый",
         )
     }
 }

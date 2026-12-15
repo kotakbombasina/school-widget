@@ -1,8 +1,10 @@
 package ru.schoolvidget.widget
 
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
@@ -14,6 +16,7 @@ import ru.schoolvidget.data.WidgetTheme
 import android.graphics.Color
 import ru.schoolvidget.logic.NowState
 import ru.schoolvidget.logic.ScheduleEngine
+import ru.schoolvidget.ui.MainActivity
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -71,8 +74,11 @@ internal object ScheduleWidgetRenderer {
 
     private fun palette(context: Context): Palette {
         val settings = SettingsStore.load(context)
-        val accent = settings.accent
-        return if (settings.theme == WidgetTheme.LIGHT) {
+        return paletteFor(settings.theme, settings.accent)
+    }
+
+    private fun paletteFor(theme: WidgetTheme, accent: Int): Palette {
+        return if (theme == WidgetTheme.LIGHT) {
             Palette(
                 background = R.drawable.widget_bg_light,
                 text = 0xFF16202E.toInt(),
@@ -116,12 +122,21 @@ internal object ScheduleWidgetRenderer {
     ): RemoteViews {
         val model = buildModel(context, now.toLocalDate(), now)
         val palette = palette(context)
-        return when (layout) {
+        val views = when (layout) {
             R.layout.widget_1x2 -> remoteOneByTwo(context, model, palette)
             R.layout.widget_2x2 -> remoteTwoByTwo(context, model, palette)
             else -> remoteTwoByThree(context, model, palette)
         }
+        views.setOnClickPendingIntent(R.id.widget_root, openApp(context))
+        return views
     }
+
+    private fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
+        context,
+        0,
+        Intent(context, MainActivity::class.java),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
 
     fun update(context: Context, manager: AppWidgetManager, widgetId: Int, layout: Int) {
         manager.updateAppWidget(widgetId, buildViews(context, layout))
@@ -146,6 +161,7 @@ internal object ScheduleWidgetRenderer {
         val nextLine: String,
         val footNote: String,
         val rows: List<RowModel>,
+        val upcoming: List<String>,
     )
 
     private fun buildModel(context: Context, date: LocalDate, now: LocalDateTime): Model {
@@ -244,6 +260,8 @@ internal object ScheduleWidgetRenderer {
                 ?: "На сегодня всё",
             footNote = footNote,
             rows = rows,
+            upcoming = lessons.drop(startIndex).take(7)
+                .map { "${it.start}  ${it.subject.title}" },
         )
     }
 

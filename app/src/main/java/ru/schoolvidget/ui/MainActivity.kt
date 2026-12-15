@@ -181,6 +181,8 @@ class MainActivity : ComponentActivity() {
                                 onChange = {
                                     week = it
                                     ScheduleStore.save(context, it)
+                                    WidgetRefresh.refreshAndSchedule(context)
+                                    LessonNotifier.update(context)
                                 },
                             )
 
@@ -541,8 +543,8 @@ private fun BottomBar(current: Screen, accent: Int, onSelect: (Screen) -> Unit) 
         tonalElevation = 0.dp,
     ) {
         TabItem(Screen.SCHEDULE, "Главная", R.drawable.ic_tab_home, current, accent, onSelect)
-        TabItem(Screen.SETTINGS, "Настройки", R.drawable.ic_tab_settings, current, accent, onSelect)
         TabItem(Screen.EDITOR, "Редактор", R.drawable.ic_tab_editor, current, accent, onSelect)
+        TabItem(Screen.SETTINGS, "Настройки", R.drawable.ic_tab_settings, current, accent, onSelect)
     }
 }
 

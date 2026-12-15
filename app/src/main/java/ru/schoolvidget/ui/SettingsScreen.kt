@@ -141,6 +141,22 @@ fun SettingsScreen(
             )
 
             SettingRow(
+                title = "Поделиться текстом",
+                value = "",
+                divider = true,
+                onClick = {
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, "Расписание уроков")
+                        putExtra(Intent.EXTRA_TEXT, week.asText())
+                    }
+                    context.startActivity(
+                        Intent.createChooser(send, "Отправить расписание"),
+                    )
+                },
+            )
+
+            SettingRow(
                 title = "Загрузить по QR",
                 value = "",
                 divider = true,
@@ -177,7 +193,7 @@ fun SettingsScreen(
             )
 
             Text(
-                text = "Версия 1.4",
+                text = "Версия 1.5",
                 color = Muted,
                 fontSize = 12.sp,
                 modifier = Modifier

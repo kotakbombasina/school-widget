@@ -17,6 +17,32 @@ data class WeekSchedule(val days: Map<DayOfWeek, List<Lesson>>) {
         return copy(days = days + (day to sorted))
     }
 
+    fun asText(): String {
+        val names = mapOf(
+            DayOfWeek.MONDAY to "Понедельник",
+            DayOfWeek.TUESDAY to "Вторник",
+            DayOfWeek.WEDNESDAY to "Среда",
+            DayOfWeek.THURSDAY to "Четверг",
+            DayOfWeek.FRIDAY to "Пятница",
+            DayOfWeek.SATURDAY to "Суббота",
+            DayOfWeek.SUNDAY to "Воскресенье",
+        )
+        return buildString {
+            appendLine("Расписание уроков")
+            DayOfWeek.entries.forEach { day ->
+                val list = lessons(day)
+                if (list.isEmpty()) return@forEach
+                appendLine()
+                appendLine(names.getValue(day))
+                list.forEachIndexed { index, lesson ->
+                    append("${index + 1}. ${lesson.start}–${lesson.end} ${lesson.subject.title}")
+                    lesson.room?.let { append(" · $it") }
+                    appendLine()
+                }
+            }
+        }.trim()
+    }
+
     fun retime(firstStart: LocalTime, lessonMinutes: Int, breakMinutes: Int): WeekSchedule {
         val newDays = days.mapValues { (_, lessons) ->
             var cursor = firstStart
