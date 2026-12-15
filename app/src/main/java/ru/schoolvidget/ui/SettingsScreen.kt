@@ -1,5 +1,12 @@
 package ru.schoolvidget.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -16,8 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.Image
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,24 +37,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.foundation.layout.size
-import androidx.compose.ui.platform.LocalContext
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.window.Dialog
-import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ru.schoolvidget.R
+import androidx.compose.ui.window.Dialog
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
+import kotlinx.coroutines.delay
+import ru.schoolvidget.R
 import ru.schoolvidget.data.AppSettings
 import ru.schoolvidget.data.ScheduleCodec
 import ru.schoolvidget.data.WeekSchedule
+import ru.schoolvidget.data.WidgetConfigStore
+import ru.schoolvidget.data.WidgetMode
 import ru.schoolvidget.data.WidgetTheme
+import ru.schoolvidget.widget.WidgetInstance
+import ru.schoolvidget.widget.WidgetInstances
 
 @Composable
 fun SettingsScreen(
@@ -69,12 +76,21 @@ fun SettingsScreen(
     var accentDialog by remember { mutableStateOf(false) }
     var shareDialog by remember { mutableStateOf(false) }
     var importFailed by remember { mutableStateOf(false) }
+    var widgets by remember { mutableStateOf(WidgetInstances.list(context)) }
+    var widgetDialog by remember { mutableStateOf<WidgetInstance?>(null) }
+    val accentNames = context.resources.getStringArray(R.array.accent_names)
 
     val scanner = rememberLauncherForActivityResult(ScanContract()) { result ->
         val parsed = result.contents?.let { ScheduleCodec.decode(it) }
         if (parsed != null) onImport(parsed) else importFailed = true
     }
     var confirmReset by remember { mutableStateOf(false) }
+
+    val themeLabel = when (settings.theme) {
+        WidgetTheme.DARK -> stringResource(R.string.theme_dark)
+        WidgetTheme.LIGHT -> stringResource(R.string.theme_light)
+        WidgetTheme.SYSTEM -> stringResource(R.string.theme_system)
+    }
 
     Column(
         modifier = Modifier
@@ -87,7 +103,7 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState()),
         ) {
             Text(
-                text = "Настройки",
+                text = stringResource(R.string.settings_title),
                 color = Ink,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -95,83 +111,118 @@ fun SettingsScreen(
             )
 
             SettingRow(
-                title = "Тема",
-                value = if (settings.theme == WidgetTheme.DARK) "Тёмная" else "Светлая",
+                title = stringResource(R.string.theme_title),
+                value = themeLabel,
                 divider = true,
                 onClick = {
-                    onChange(
-                        settings.copy(
-                            theme = if (settings.theme == WidgetTheme.DARK) {
-                                WidgetTheme.LIGHT
-                            } else {
-                                WidgetTheme.DARK
-                            },
-                        ),
-                    )
+                    val next = when (settings.theme) {
+                        WidgetTheme.DARK -> WidgetTheme.LIGHT
+                        WidgetTheme.LIGHT -> WidgetTheme.SYSTEM
+                        WidgetTheme.SYSTEM -> WidgetTheme.DARK
+                    }
+                    onChange(settings.copy(theme = next))
                 },
             )
 
             SettingRow(
-                title = "Акцентный цвет",
-                value = AppSettings.ACCENT_NAMES[settings.accentIndex.coerceIn(0, AppSettings.ACCENT_NAMES.lastIndex)],
+                title = stringResource(R.string.settings_accent_title),
+                value = accentNames[settings.accentIndex.coerceIn(0, accentNames.lastIndex)],
                 dot = settings.accent,
                 divider = true,
                 onClick = { accentDialog = true },
             )
 
             SettingRow(
-                title = "Уведомление об уроке",
-                value = if (settings.notifications) "Включено" else "Выключено",
+                title = stringResource(R.string.settings_notifications),
+                value = if (settings.notifications) {
+                    stringResource(R.string.settings_on)
+                } else {
+                    stringResource(R.string.settings_off)
+                },
                 divider = true,
                 onClick = { onChange(settings.copy(notifications = !settings.notifications)) },
             )
 
+            Text(
+                text = stringResource(R.string.settings_widgets_section),
+                color = Dim,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 1.6.sp,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 6.dp),
+            )
+            if (widgets.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.settings_widgets_empty),
+                    color = Muted,
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
+                )
+            } else {
+                widgets.forEachIndexed { index, instance ->
+                    SettingRow(
+                        title = stringResource(
+                            R.string.settings_widget_item,
+                            index + 1,
+                            context.getString(instance.sizeRes),
+                        ),
+                        value = modeLabel(instance.mode),
+                        divider = index != widgets.lastIndex,
+                        onClick = { widgetDialog = instance },
+                    )
+                }
+            }
+
             SettingRow(
-                title = "Редактор расписания",
+                title = stringResource(R.string.settings_editor_title),
                 value = "",
                 divider = true,
                 onClick = onOpenEditor,
             )
 
             SettingRow(
-                title = "Поделиться расписанием",
-                value = "QR",
+                title = stringResource(R.string.settings_share_qr_title),
+                value = stringResource(R.string.settings_share_qr_value),
                 divider = true,
                 onClick = { shareDialog = true },
             )
 
             SettingRow(
-                title = "Поделиться текстом",
+                title = stringResource(R.string.settings_copy_link),
                 value = "",
                 divider = true,
                 onClick = {
-                    val send = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_SUBJECT, "Расписание уроков")
-                        putExtra(Intent.EXTRA_TEXT, week.asText())
-                    }
-                    context.startActivity(
-                        Intent.createChooser(send, "Отправить расписание"),
+                    val clipboard = context.getSystemService(ClipboardManager::class.java)
+                    clipboard.setPrimaryClip(
+                        ClipData.newPlainText(
+                            context.getString(R.string.main_schedule),
+                            ScheduleCodec.link(week),
+                        ),
                     )
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.settings_link_copied),
+                        Toast.LENGTH_SHORT,
+                    ).show()
                 },
             )
 
             SettingRow(
-                title = "Загрузить по QR",
+                title = stringResource(R.string.settings_import_qr),
                 value = "",
                 divider = true,
                 onClick = {
                     scanner.launch(
                         ScanOptions()
                             .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
-                            .setPrompt("Наведите на QR с расписанием")
+                            .setPrompt(context.getString(R.string.settings_scan_prompt))
                             .setBeepEnabled(false),
                     )
                 },
             )
 
             SettingRow(
-                title = "GitHub",
+                title = stringResource(R.string.settings_github),
                 value = "kotakbombasina/school-widget",
                 divider = true,
                 onClick = {
@@ -185,7 +236,7 @@ fun SettingsScreen(
             )
 
             SettingRow(
-                title = "Сбросить расписание",
+                title = stringResource(R.string.settings_reset_title),
                 value = "",
                 divider = false,
                 danger = true,
@@ -193,7 +244,7 @@ fun SettingsScreen(
             )
 
             Text(
-                text = "Версия 1.5",
+                text = stringResource(R.string.settings_version, "1.5"),
                 color = Muted,
                 fontSize = 12.sp,
                 modifier = Modifier
@@ -209,7 +260,7 @@ fun SettingsScreen(
                     .padding(horizontal = 4.dp, vertical = 2.dp),
             )
             Text(
-                text = "Школьный виджет by Kotobomba | tt: kotakbombasina",
+                text = stringResource(R.string.settings_author),
                 color = Faint,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(start = 20.dp, top = 4.dp, bottom = 20.dp),
@@ -242,7 +293,13 @@ fun SettingsScreen(
         val qr = remember(week) { Qr.bitmap(ScheduleCodec.encode(week)) }
         AlertDialog(
             onDismissRequest = { shareDialog = false },
-            title = { Text("Расписание в QR", color = Ink, fontSize = 17.sp) },
+            title = {
+                Text(
+                    stringResource(R.string.settings_qr_title),
+                    color = Ink,
+                    fontSize = 17.sp,
+                )
+            },
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Image(
@@ -251,7 +308,7 @@ fun SettingsScreen(
                         modifier = Modifier.size(260.dp),
                     )
                     Text(
-                        "Сканируется в этом же приложении: Настройки → «Загрузить по QR»",
+                        stringResource(R.string.settings_qr_hint),
                         color = Muted,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(top = 10.dp),
@@ -259,7 +316,9 @@ fun SettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { shareDialog = false }) { Text("Закрыть", color = Dim) }
+                TextButton(onClick = { shareDialog = false }) {
+                    Text(stringResource(R.string.settings_dialog_close), color = Dim)
+                }
             },
             containerColor = Surface1,
         )
@@ -268,16 +327,18 @@ fun SettingsScreen(
     if (importFailed) {
         AlertDialog(
             onDismissRequest = { importFailed = false },
-            title = { Text("Не получилось", color = Ink, fontSize = 17.sp) },
+            title = { Text(stringResource(R.string.error_title), color = Ink, fontSize = 17.sp) },
             text = {
                 Text(
-                    "Это не QR с расписанием Школьного виджета.",
+                    stringResource(R.string.settings_import_failed),
                     color = Muted,
                     fontSize = 13.sp,
                 )
             },
             confirmButton = {
-                TextButton(onClick = { importFailed = false }) { Text("Понятно", color = Accent) }
+                TextButton(onClick = { importFailed = false }) {
+                    Text(stringResource(R.string.common_ok), color = Accent)
+                }
             },
             containerColor = Surface1,
         )
@@ -286,7 +347,13 @@ fun SettingsScreen(
     if (accentDialog) {
         AlertDialog(
             onDismissRequest = { accentDialog = false },
-            title = { Text("Акцентный цвет", color = Ink, fontSize = 17.sp) },
+            title = {
+                Text(
+                    stringResource(R.string.settings_accent_title),
+                    color = Ink,
+                    fontSize = 17.sp,
+                )
+            },
             text = {
                 Column {
                     AppSettings.ACCENTS.forEachIndexed { index, color ->
@@ -310,7 +377,7 @@ fun SettingsScreen(
                             )
                             Spacer(Modifier.width(14.dp))
                             Text(
-                                text = AppSettings.ACCENT_NAMES[index],
+                                text = accentNames.getOrNull(index).orEmpty(),
                                 color = if (index == settings.accentIndex) Ink else InkSoft,
                                 fontSize = 15.sp,
                                 modifier = Modifier.weight(1f),
@@ -323,7 +390,59 @@ fun SettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { accentDialog = false }) { Text("Закрыть", color = Dim) }
+                TextButton(onClick = { accentDialog = false }) {
+                    Text(stringResource(R.string.settings_dialog_close), color = Dim)
+                }
+            },
+            containerColor = Surface1,
+        )
+    }
+
+    val targetWidget = widgetDialog
+    if (targetWidget != null) {
+        AlertDialog(
+            onDismissRequest = { widgetDialog = null },
+            title = {
+                Text(
+                    stringResource(R.string.widget_mode_title),
+                    color = Ink,
+                    fontSize = 17.sp,
+                )
+            },
+            text = {
+                Column {
+                    WidgetMode.entries.forEach { mode ->
+                        val active = mode == targetWidget.mode
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable {
+                                    WidgetConfigStore.saveMode(context, targetWidget.id, mode)
+                                    WidgetInstances.update(context, targetWidget.copy(mode = mode))
+                                    widgets = WidgetInstances.list(context)
+                                    widgetDialog = null
+                                }
+                                .padding(vertical = 10.dp, horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = modeLabel(mode),
+                                color = if (active) Ink else InkSoft,
+                                fontSize = 15.sp,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (active) {
+                                Text("✓", color = Accent, fontSize = 16.sp)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { widgetDialog = null }) {
+                    Text(stringResource(R.string.settings_dialog_close), color = Dim)
+                }
             },
             containerColor = Surface1,
         )
@@ -332,10 +451,16 @@ fun SettingsScreen(
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
-            title = { Text("Сбросить расписание?", color = Ink, fontSize = 17.sp) },
+            title = {
+                Text(
+                    stringResource(R.string.settings_reset_confirm_title),
+                    color = Ink,
+                    fontSize = 17.sp,
+                )
+            },
             text = {
                 Text(
-                    "Все уроки и время заменятся примером. Отменить это нельзя.",
+                    stringResource(R.string.settings_reset_confirm_text),
                     color = Muted,
                     fontSize = 13.sp,
                 )
@@ -345,15 +470,28 @@ fun SettingsScreen(
                     confirmReset = false
                     onResetSchedule()
                 }) {
-                    Text("Сбросить", color = Color(0xFFFF8A80), fontWeight = FontWeight.SemiBold)
+                    Text(
+                        stringResource(R.string.common_reset),
+                        color = Color(0xFFFF8A80),
+                        fontWeight = FontWeight.SemiBold,
+                    )
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmReset = false }) { Text("Отмена", color = Dim) }
+                TextButton(onClick = { confirmReset = false }) {
+                    Text(stringResource(R.string.common_cancel), color = Dim)
+                }
             },
             containerColor = Surface1,
         )
     }
+}
+
+@Composable
+private fun modeLabel(mode: WidgetMode): String = when (mode) {
+    WidgetMode.NOW -> stringResource(R.string.widget_mode_now)
+    WidgetMode.NEXT -> stringResource(R.string.widget_mode_next)
+    WidgetMode.TOMORROW -> stringResource(R.string.widget_mode_tomorrow)
 }
 
 @Composable

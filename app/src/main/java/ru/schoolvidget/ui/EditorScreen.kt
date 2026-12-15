@@ -27,26 +27,27 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ru.schoolvidget.R
 import ru.schoolvidget.data.Lesson
 import ru.schoolvidget.data.Subject
 import ru.schoolvidget.data.WeekSchedule
 import java.time.DayOfWeek
 import java.time.Duration
 import java.time.LocalTime
-import java.util.Locale
 
 data class Draft(
     val index: Int,
@@ -56,27 +57,31 @@ data class Draft(
     val room: String,
 )
 
-private val RU = Locale("ru")
-
-private val DAY_SHORT = mapOf(
-    DayOfWeek.MONDAY to "Пн",
-    DayOfWeek.TUESDAY to "Вт",
-    DayOfWeek.WEDNESDAY to "Ср",
-    DayOfWeek.THURSDAY to "Чт",
-    DayOfWeek.FRIDAY to "Пт",
-    DayOfWeek.SATURDAY to "Сб",
-    DayOfWeek.SUNDAY to "Вс",
+private data class OverlapSave(
+    val draft: Draft,
+    val lesson: Lesson,
+    val conflict: Lesson,
 )
 
-private val DAY_FULL = mapOf(
-    DayOfWeek.MONDAY to "Понедельник",
-    DayOfWeek.TUESDAY to "Вторник",
-    DayOfWeek.WEDNESDAY to "Среда",
-    DayOfWeek.THURSDAY to "Четверг",
-    DayOfWeek.FRIDAY to "Пятница",
-    DayOfWeek.SATURDAY to "Суббота",
-    DayOfWeek.SUNDAY to "Воскресенье",
-)
+private fun dayShortRes(day: DayOfWeek): Int = when (day) {
+    DayOfWeek.MONDAY -> R.string.day_short_monday
+    DayOfWeek.TUESDAY -> R.string.day_short_tuesday
+    DayOfWeek.WEDNESDAY -> R.string.day_short_wednesday
+    DayOfWeek.THURSDAY -> R.string.day_short_thursday
+    DayOfWeek.FRIDAY -> R.string.day_short_friday
+    DayOfWeek.SATURDAY -> R.string.day_short_saturday
+    DayOfWeek.SUNDAY -> R.string.day_short_sunday
+}
+
+private fun dayFullRes(day: DayOfWeek): Int = when (day) {
+    DayOfWeek.MONDAY -> R.string.day_monday
+    DayOfWeek.TUESDAY -> R.string.day_tuesday
+    DayOfWeek.WEDNESDAY -> R.string.day_wednesday
+    DayOfWeek.THURSDAY -> R.string.day_thursday
+    DayOfWeek.FRIDAY -> R.string.day_friday
+    DayOfWeek.SATURDAY -> R.string.day_saturday
+    DayOfWeek.SUNDAY -> R.string.day_sunday
+}
 
 @Composable
 fun EditorScreen(
@@ -88,7 +93,38 @@ fun EditorScreen(
     var subjectPicker by remember { mutableStateOf(false) }
     var confirmReset by remember { mutableStateOf(false) }
     var copyDayDialog by remember { mutableStateOf(false) }
+    var applyTimeDialog by remember { mutableStateOf(false) }
+    var overlapState by remember { mutableStateOf<OverlapSave?>(null) }
+    val history = remember { mutableStateListOf<WeekSchedule>() }
     val lessons = week.lessons(day)
+
+    fun pushChange(newWeek: WeekSchedule) {
+        if (newWeek == week) return
+        if (history.size >= 30) history.removeAt(0)
+        history.add(week)
+        onChange(newWeek)
+    }
+
+    fun saveLesson(lesson: Lesson, draftIndex: Int) {
+        val list = lessons.toMutableList()
+        if (draftIndex >= 0 && draftIndex < list.size) {
+            list[draftIndex] = lesson
+        } else {
+            list.add(lesson)
+        }
+        pushChange(week.with(day, list))
+    }
+
+    val template = if (lessons.isNotEmpty()) {
+        val first = lessons[0]
+        val lessonMinutes = first.durationMinutes.toInt().coerceAtLeast(1)
+        val breakMinutes = if (lessons.size >= 2) {
+            Duration.between(first.end, lessons[1].start).toMinutes().toInt().coerceAtLeast(0)
+        } else {
+            10
+        }
+        Triple(first.start, lessonMinutes, breakMinutes)
+    } else null
 
     Column(
         modifier = Modifier
@@ -96,24 +132,14 @@ fun EditorScreen(
             .background(Bg)
             .padding(horizontal = 18.dp, vertical = 10.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { copyDayDialog = true }) {
-                Text("Копировать день", color = Dim, fontSize = 13.sp)
-            }
-            Spacer(Modifier.weight(1f))
-            TextButton(onClick = { confirmReset = true }) {
-                Text("Сбросить", color = Dim, fontSize = 13.sp)
-            }
-        }
-
         Text(
-            text = "Расписание",
+            text = stringResource(R.string.editor_title),
             color = Ink,
             fontSize = 25.sp,
             fontWeight = FontWeight.SemiBold,
         )
         Text(
-            text = "Изменения сохраняются сразу",
+            text = stringResource(R.string.editor_subtitle),
             color = Muted,
             fontSize = 12.sp,
             modifier = Modifier.padding(top = 2.dp),
@@ -122,7 +148,45 @@ fun EditorScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 16.dp)
+                .padding(top = 6.dp)
+                .horizontalScroll(rememberScrollState()),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(
+                onClick = {
+                    val prev = history.removeAt(history.lastIndex)
+                    onChange(prev)
+                },
+                enabled = history.isNotEmpty(),
+            ) {
+                Text(
+                    stringResource(R.string.editor_undo),
+                    color = if (history.isNotEmpty()) Accent else Faint,
+                    fontSize = 13.sp,
+                )
+            }
+            TextButton(onClick = { copyDayDialog = true }) {
+                Text(stringResource(R.string.editor_copy_day), color = Dim, fontSize = 13.sp)
+            }
+            TextButton(
+                onClick = { applyTimeDialog = true },
+                enabled = template != null,
+            ) {
+                Text(
+                    stringResource(R.string.editor_apply_time),
+                    color = if (template != null) Dim else Faint,
+                    fontSize = 13.sp,
+                )
+            }
+            TextButton(onClick = { confirmReset = true }) {
+                Text(stringResource(R.string.editor_reset), color = Dim, fontSize = 13.sp)
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp)
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -136,7 +200,7 @@ fun EditorScreen(
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                 ) {
                     Text(
-                        text = DAY_SHORT.getValue(value),
+                        text = stringResource(dayShortRes(value)),
                         color = if (selected) Color(0xFF0B1020) else InkSoft,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -153,7 +217,7 @@ fun EditorScreen(
         ) {
             if (lessons.isEmpty()) {
                 Text(
-                    text = "В этот день уроков нет. Добавьте первый.",
+                    text = stringResource(R.string.editor_empty_day),
                     color = Muted,
                     fontSize = 13.sp,
                     modifier = Modifier.padding(vertical = 24.dp),
@@ -187,7 +251,7 @@ fun EditorScreen(
                 .fillMaxWidth()
                 .padding(top = 10.dp),
         ) {
-            Text("Добавить урок", fontSize = 15.sp)
+            Text(stringResource(R.string.editor_add_lesson), fontSize = 15.sp)
         }
     }
 
@@ -212,7 +276,7 @@ fun EditorScreen(
                 if (currentDraft.index >= 0) {
                     val list = lessons.toMutableList()
                     list.removeAt(currentDraft.index)
-                    onChange(week.with(day, list))
+                    pushChange(week.with(day, list))
                 }
                 draft = null
             },
@@ -227,9 +291,33 @@ fun EditorScreen(
                     end = start.plusMinutes(minutes),
                     room = currentDraft.room.trim().ifBlank { null },
                 )
-                onChange(week.with(day, lessons + copy))
+                pushChange(week.with(day, lessons + copy))
                 draft = null
             },
+            onMoveUp = if (currentDraft.index > 0) {
+                {
+                    val list = lessons.toMutableList()
+                    val i = currentDraft.index
+                    val neighbor = list[i - 1]
+                    val current = list[i]
+                    list[i - 1] = current.copy(start = neighbor.start, end = neighbor.end)
+                    list[i] = neighbor.copy(start = current.start, end = current.end)
+                    pushChange(week.with(day, list))
+                    draft = null
+                }
+            } else null,
+            onMoveDown = if (currentDraft.index in 0 until lessons.lastIndex) {
+                {
+                    val list = lessons.toMutableList()
+                    val i = currentDraft.index
+                    val neighbor = list[i + 1]
+                    val current = list[i]
+                    list[i + 1] = current.copy(start = neighbor.start, end = neighbor.end)
+                    list[i] = neighbor.copy(start = current.start, end = current.end)
+                    pushChange(week.with(day, list))
+                    draft = null
+                }
+            } else null,
             onSave = {
                 val safeEnd = if (currentDraft.end <= currentDraft.start) {
                     currentDraft.start.plusMinutes(45)
@@ -242,26 +330,73 @@ fun EditorScreen(
                     end = safeEnd,
                     room = currentDraft.room.trim().ifBlank { null },
                 )
-                val list = lessons.toMutableList()
-                if (currentDraft.index >= 0 && currentDraft.index < list.size) {
-                    list[currentDraft.index] = lesson
+                val conflict = lessons.withIndex().firstOrNull { (index, existing) ->
+                    (currentDraft.index < 0 || index != currentDraft.index) &&
+                        lesson.start < existing.end && existing.start < lesson.end
+                }?.value
+                if (conflict != null) {
+                    overlapState = OverlapSave(currentDraft, lesson, conflict)
+                    draft = null
                 } else {
-                    list.add(lesson)
+                    saveLesson(lesson, currentDraft.index)
+                    draft = null
                 }
-                onChange(week.with(day, list))
-                draft = null
             },
             onDismiss = { draft = null },
+        )
+    }
+
+    val pendingOverlap = overlapState
+    if (pendingOverlap != null) {
+        AlertDialog(
+            onDismissRequest = {
+                draft = pendingOverlap.draft
+                overlapState = null
+            },
+            title = { Text(stringResource(R.string.editor_overlap_title), color = Ink, fontSize = 18.sp) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.editor_overlap_text,
+                        pendingOverlap.conflict.subject.title,
+                        pendingOverlap.conflict.start.toString(),
+                        pendingOverlap.conflict.end.toString(),
+                    ),
+                    color = Muted,
+                    fontSize = 13.sp,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    saveLesson(pendingOverlap.lesson, pendingOverlap.draft.index)
+                    overlapState = null
+                }) {
+                    Text(
+                        stringResource(R.string.editor_overlap_confirm),
+                        color = Color(0xFFFF8A80),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    draft = pendingOverlap.draft
+                    overlapState = null
+                }) {
+                    Text(stringResource(R.string.editor_overlap_edit), color = Dim)
+                }
+            },
+            containerColor = Surface1,
         )
     }
 
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
-            title = { Text("Сбросить расписание?", color = Ink, fontSize = 18.sp) },
+            title = { Text(stringResource(R.string.settings_reset_confirm_title), color = Ink, fontSize = 18.sp) },
             text = {
                 Text(
-                    "Все уроки и время заменятся примером. Отменить это нельзя.",
+                    stringResource(R.string.settings_reset_confirm_text),
                     color = Muted,
                     fontSize = 13.sp,
                 )
@@ -269,13 +404,63 @@ fun EditorScreen(
             confirmButton = {
                 TextButton(onClick = {
                     confirmReset = false
-                    onChange(WeekSchedule.default())
+                    pushChange(WeekSchedule.default())
                 }) {
-                    Text("Сбросить", color = Color(0xFFFF8A80), fontWeight = FontWeight.SemiBold)
+                    Text(
+                        stringResource(R.string.common_reset),
+                        color = Color(0xFFFF8A80),
+                        fontWeight = FontWeight.SemiBold,
+                    )
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmReset = false }) { Text("Отмена", color = Dim) }
+                TextButton(onClick = { confirmReset = false }) {
+                    Text(stringResource(R.string.common_cancel), color = Dim)
+                }
+            },
+            containerColor = Surface1,
+        )
+    }
+
+    val currentTemplate = template
+    if (applyTimeDialog && currentTemplate != null) {
+        AlertDialog(
+            onDismissRequest = { applyTimeDialog = false },
+            title = { Text(stringResource(R.string.editor_apply_time_title), color = Ink, fontSize = 18.sp) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.editor_apply_time_text,
+                        currentTemplate.first.toString(),
+                        currentTemplate.second,
+                        currentTemplate.third,
+                    ),
+                    color = Muted,
+                    fontSize = 13.sp,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    applyTimeDialog = false
+                    pushChange(
+                        week.retime(
+                            currentTemplate.first,
+                            currentTemplate.second,
+                            currentTemplate.third,
+                        ),
+                    )
+                }) {
+                    Text(
+                        stringResource(R.string.editor_apply_time_confirm),
+                        color = Accent,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { applyTimeDialog = false }) {
+                    Text(stringResource(R.string.common_cancel), color = Dim)
+                }
             },
             containerColor = Surface1,
         )
@@ -284,14 +469,14 @@ fun EditorScreen(
     if (copyDayDialog) {
         AlertDialog(
             onDismissRequest = { copyDayDialog = false },
-            title = { Text("Копировать день", color = Ink, fontSize = 18.sp) },
+            title = { Text(stringResource(R.string.editor_copy_title), color = Ink, fontSize = 18.sp) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     Text(
                         text = if (lessons.isEmpty()) {
-                            "В «${DAY_FULL.getValue(day)}» нет уроков — копировать нечего."
+                            stringResource(R.string.editor_copy_empty, stringResource(dayFullRes(day)))
                         } else {
-                            "Уроки из «${DAY_FULL.getValue(day)}» заменят расписание выбранного дня."
+                            stringResource(R.string.editor_copy_hint, stringResource(dayFullRes(day)))
                         },
                         color = Muted,
                         fontSize = 12.sp,
@@ -303,14 +488,14 @@ fun EditorScreen(
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
                                 .clickable(enabled = lessons.isNotEmpty()) {
-                                    onChange(week.with(target, lessons))
+                                    pushChange(week.with(target, lessons))
                                     copyDayDialog = false
                                 }
                                 .padding(horizontal = 10.dp, vertical = 9.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = DAY_FULL.getValue(target),
+                                text = stringResource(dayFullRes(target)),
                                 color = InkSoft,
                                 fontSize = 14.sp,
                                 modifier = Modifier.weight(1f),
@@ -323,7 +508,9 @@ fun EditorScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { copyDayDialog = false }) { Text("Закрыть", color = Dim) }
+                TextButton(onClick = { copyDayDialog = false }) {
+                    Text(stringResource(R.string.settings_dialog_close), color = Dim)
+                }
             },
             containerColor = Surface1,
         )
@@ -364,7 +551,7 @@ private fun LessonEditRow(lesson: Lesson, onClick: () -> Unit) {
                 fontWeight = FontWeight.Medium,
             )
             Text(
-                text = lesson.room ?: "без кабинета",
+                text = lesson.room ?: stringResource(R.string.editor_no_room),
                 color = Muted,
                 fontSize = 11.sp,
             )
@@ -379,6 +566,8 @@ private fun LessonDialog(
     onDraftChange: (Draft) -> Unit,
     onDelete: () -> Unit,
     onDuplicate: () -> Unit,
+    onMoveUp: (() -> Unit)?,
+    onMoveDown: (() -> Unit)?,
     onSave: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -398,7 +587,11 @@ private fun LessonDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = if (draft.index >= 0) "Урок №${draft.index + 1}" else "Новый урок",
+                text = if (draft.index >= 0) {
+                    stringResource(R.string.editor_lesson_number, draft.index + 1)
+                } else {
+                    stringResource(R.string.editor_new_lesson)
+                },
                 color = Ink,
                 fontSize = 18.sp,
             )
@@ -425,7 +618,7 @@ private fun LessonDialog(
                 }
 
                 Spacer(Modifier.height(12.dp))
-                Text("Начало", color = Dim, fontSize = 11.sp)
+                Text(stringResource(R.string.editor_start), color = Dim, fontSize = 11.sp)
                 Text(
                     text = draft.start.toString(),
                     color = Ink,
@@ -440,7 +633,7 @@ private fun LessonDialog(
                         .padding(vertical = 6.dp),
                 )
 
-                Text("Конец", color = Dim, fontSize = 11.sp)
+                Text(stringResource(R.string.editor_end), color = Dim, fontSize = 11.sp)
                 Text(
                     text = draft.end.toString(),
                     color = Ink,
@@ -459,18 +652,48 @@ private fun LessonDialog(
                 OutlinedTextField(
                     value = draft.room,
                     onValueChange = { onDraftChange(draft.copy(room = it)) },
-                    label = { Text("Кабинет") },
+                    label = { Text(stringResource(R.string.editor_room)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
 
                 if (draft.index >= 0) {
+                    if (onMoveUp != null || onMoveDown != null) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (onMoveUp != null) {
+                                TextButton(onClick = onMoveUp, modifier = Modifier.padding(top = 4.dp)) {
+                                    Text(
+                                        stringResource(R.string.editor_move_up),
+                                        color = Accent,
+                                        fontSize = 13.sp,
+                                    )
+                                }
+                            }
+                            if (onMoveDown != null) {
+                                TextButton(onClick = onMoveDown, modifier = Modifier.padding(top = 4.dp)) {
+                                    Text(
+                                        stringResource(R.string.editor_move_down),
+                                        color = Accent,
+                                        fontSize = 13.sp,
+                                    )
+                                }
+                            }
+                        }
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = onDuplicate, modifier = Modifier.padding(top = 4.dp)) {
-                            Text("Дублировать", color = Accent, fontSize = 13.sp)
+                            Text(
+                                stringResource(R.string.editor_duplicate),
+                                color = Accent,
+                                fontSize = 13.sp,
+                            )
                         }
                         TextButton(onClick = onDelete, modifier = Modifier.padding(top = 4.dp)) {
-                            Text("Удалить урок", color = Color(0xFFFF8A80), fontSize = 13.sp)
+                            Text(
+                                stringResource(R.string.editor_delete),
+                                color = Color(0xFFFF8A80),
+                                fontSize = 13.sp,
+                            )
                         }
                     }
                 }
@@ -478,12 +701,16 @@ private fun LessonDialog(
         },
         confirmButton = {
             TextButton(onClick = onSave) {
-                Text("Сохранить", color = Accent, fontWeight = FontWeight.SemiBold)
+                Text(
+                    stringResource(R.string.editor_save),
+                    color = Accent,
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Отмена", color = Dim)
+                Text(stringResource(R.string.common_cancel), color = Dim)
             }
         },
         containerColor = Surface1,
@@ -498,7 +725,7 @@ private fun SubjectPickerDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Предмет", color = Ink, fontSize = 18.sp) },
+        title = { Text(stringResource(R.string.editor_subject), color = Ink, fontSize = 18.sp) },
         text = {
             Column(
                 modifier = Modifier
@@ -533,7 +760,9 @@ private fun SubjectPickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Закрыть", color = Dim) }
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.settings_dialog_close), color = Dim)
+            }
         },
         containerColor = Surface1,
     )

@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">School Widget</string>
+
+    <string name="widget_description_1x2">Countdown to the end of the lesson</string>
+    <string name="widget_description_2x2">Current lesson, timer and next lesson</string>
+    <string name="widget_description_2x3">Current lesson and upcoming lessons of the day</string>
+
+    <string name="subject_russian">Russian Language</string>
+    <string name="subject_literature">Literature</string>
+    <string name="subject_english">English</string>
+    <string name="subject_algebra">Algebra</string>
+    <string name="subject_geometry">Geometry</string>
+    <string name="subject_probability">Probability</string>
+    <string name="subject_informatics">Informatics</string>
+    <string name="subject_history">History</string>
+    <string name="subject_geography">Geography</string>
+    <string name="subject_physics">Physics</string>
+    <string name="subject_chemistry">Chemistry</string>
+    <string name="subject_biology">Biology</string>
+    <string name="subject_obzr">Safety Basics</string>
+    <string name="subject_labor">Technology</string>
+    <string name="subject_pe">Physical Education</string>
+    <string name="subject_music">Music</string>
+    <string name="subject_important_talk">Important Talk</string>
+    <string name="subject_class_hour">Class Hour</string>
+    <string name="subject_russia_horizons">Russia — My Horizons</string>
+
+    <string-array name="accent_names">
+        <item>Lavender</item>
+        <item>Blue</item>
+        <item>Green</item>
+        <item>Orange</item>
+        <item>Pink</item>
+        <item>Purple</item>
+        <item>Grey</item>
+        <item>White</item>
+    </string-array>
+
+    <string name="theme_title">Theme</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_system">Follow system</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_accent_title">Accent color</string>
+    <string name="settings_notifications">Lesson notification</string>
+    <string name="settings_on">On</string>
+    <string name="settings_off">Off</string>
+    <string name="settings_editor_title">Schedule editor</string>
+    <string name="settings_share_qr_title">Share schedule</string>
+    <string name="settings_share_qr_value">QR</string>
+    <string name="settings_copy_link">Copy link</string>
+    <string name="settings_link_copied">Link copied</string>
+    <string name="settings_import_qr">Import via QR</string>
+    <string name="settings_scan_prompt">Point at the QR code with the schedule</string>
+    <string name="settings_github">GitHub</string>
+    <string name="settings_reset_title">Reset schedule</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_author">School Widget by Kotobomba | tt: kotakbombasina</string>
+    <string name="settings_dialog_close">Close</string>
+    <string name="settings_qr_title">Schedule as QR</string>
+    <string name="settings_qr_hint">Scanned in this app: Settings → “Import via QR”</string>
+    <string name="error_title">Failed</string>
+    <string name="settings_import_failed">This is not a School Widget schedule QR code.</string>
+    <string name="common_ok">Got it</string>
+    <string name="settings_reset_confirm_title">Reset schedule?</string>
+    <string name="settings_reset_confirm_text">All lessons and times will be replaced with the sample. This cannot be undone.</string>
+    <string name="common_reset">Reset</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="settings_widgets_section">Home screen widgets</string>
+    <string name="settings_widgets_empty">No School Widget widgets on the home screen.</string>
+    <string name="settings_widget_item">Widget #%1$d · %2$s</string>
+    <string name="widget_size_1x2">1×2</string>
+    <string name="widget_size_2x2">2×2</string>
+    <string name="widget_size_2x3">2×3</string>
+    <string name="widget_mode_title">Widget type</string>
+    <string name="widget_mode_now">Now</string>
+    <string name="widget_mode_next">Next lesson</string>
+    <string name="widget_mode_tomorrow">Tomorrow</string>
+
+    <string name="tab_editor">Editor</string>
+    <string name="main_home">Home</string>
+    <string name="main_today">Today</string>
+    <string name="main_week">Week</string>
+    <string name="main_schedule">Schedule</string>
+    <string name="main_now">now</string>
+    <string name="main_min_to_end">min left</string>
+    <string name="main_min_to_lesson">min to lesson</string>
+    <string name="main_min_to_bell">min to bell</string>
+    <string name="main_until_tomorrow">until tomorrow</string>
+    <string name="main_free_day">day off</string>
+    <string name="main_lessons_over">Lessons are over</string>
+    <string name="main_day_off">Today is a day off</string>
+    <string name="main_break">Break</string>
+    <string name="main_soon_lesson">Starting soon</string>
+    <string name="main_next_prefix">Next · </string>
+    <string name="main_break_minutes">break %1$d min</string>
+    <string name="main_lesson_number_and_time">#%1$d · %2$s</string>
+    <string name="main_last_lesson">Last — %1$s</string>
+    <string name="main_next_lesson_subtitle">Next — %1$s at %2$s</string>
+    <string name="main_first_lesson_subtitle">First lesson — %1$s</string>
+    <string name="main_nearest_lesson">Next lesson — %1$s</string>
+    <string name="main_rest">Resting</string>
+    <string name="main_no_lessons">no lessons</string>
+
+    <string name="day_monday">Monday</string>
+    <string name="day_tuesday">Tuesday</string>
+    <string name="day_wednesday">Wednesday</string>
+    <string name="day_thursday">Thursday</string>
+    <string name="day_friday">Friday</string>
+    <string name="day_saturday">Saturday</string>
+    <string name="day_sunday">Sunday</string>
+    <string name="day_short_monday">Mon</string>
+    <string name="day_short_tuesday">Tue</string>
+    <string name="day_short_wednesday">Wed</string>
+    <string name="day_short_thursday">Thu</string>
+    <string name="day_short_friday">Fri</string>
+    <string name="day_short_saturday">Sat</string>
+    <string name="day_short_sunday">Sun</string>
+
+    <string name="onboarding_title">School Widget</string>
+    <string name="onboarding_subtitle">Today’s schedule, a bell countdown and home screen widgets.</string>
+    <string name="onboarding_feature1_title">Daily schedule</string>
+    <string name="onboarding_feature1_text">Lessons, times and rooms always at hand</string>
+    <string name="onboarding_feature2_title">Bell timer</string>
+    <string name="onboarding_feature2_text">Time left until the break or the end of the lesson</string>
+    <string name="onboarding_feature3_title">Three widgets</string>
+    <string name="onboarding_feature3_text">1×2, 2×2 and 2×3 — any size</string>
+    <string name="onboarding_bells_section">SET UP THE BELLS</string>
+    <string name="onboarding_bells_hint">You can change subjects later in the editor</string>
+    <string name="onboarding_first_lesson">First lesson</string>
+    <string name="onboarding_lesson_length">Lesson length</string>
+    <string name="onboarding_break">Break</string>
+    <string name="onboarding_start">Start</string>
+    <string name="onboarding_skip">Keep the sample</string>
+    <string name="onboarding_minutes">%1$d min</string>
+
+    <string name="editor_title">Schedule</string>
+    <string name="editor_subtitle">Changes are saved immediately</string>
+    <string name="editor_copy_day">Copy day</string>
+    <string name="editor_apply_time">Times for all days</string>
+    <string name="editor_undo">Undo</string>
+    <string name="editor_reset">Reset</string>
+    <string name="editor_empty_day">No lessons on this day. Add the first one.</string>
+    <string name="editor_add_lesson">Add lesson</string>
+    <string name="editor_new_lesson">New lesson</string>
+    <string name="editor_lesson_number">Lesson #%1$d</string>
+    <string name="editor_subject">Subject</string>
+    <string name="editor_start">Start</string>
+    <string name="editor_end">End</string>
+    <string name="editor_room">Room</string>
+    <string name="editor_delete">Delete lesson</string>
+    <string name="editor_duplicate">Duplicate</string>
+    <string name="editor_move_up">Move up</string>
+    <string name="editor_move_down">Move down</string>
+    <string name="editor_save">Save</string>
+    <string name="editor_no_room">no room</string>
+    <string name="editor_copy_title">Copy day</string>
+    <string name="editor_copy_empty">There are no lessons on “%1$s” — nothing to copy.</string>
+    <string name="editor_copy_hint">Lessons from “%1$s” will replace the schedule of the selected day.</string>
+    <string name="editor_overlap_title">Lessons overlap</string>
+    <string name="editor_overlap_text">The new lesson overlaps “%1$s” (%2$s–%3$s). Save anyway?</string>
+    <string name="editor_overlap_confirm">Save anyway</string>
+    <string name="editor_overlap_edit">Edit</string>
+    <string name="editor_apply_time_title">Apply times to all days?</string>
+    <string name="editor_apply_time_text">First lesson — %1$s, lesson — %2$d min, break — %3$d min. Times in every day will be recalculated using this template.</string>
+    <string name="editor_apply_time_confirm">Apply</string>
+
+    <string name="notify_channel_name">Current lesson</string>
+    <string name="notify_channel_desc">Ongoing notification: which lesson is on and how long until the bell</string>
+    <string name="notify_until_end">until %1$s</string>
+    <string name="notify_next_in">%1$s at %2$s</string>
+    <string name="notify_before_school">First lesson soon</string>
+
+    <string name="import_title">Import schedule?</string>
+    <string name="import_text">The shared schedule will replace the current one. Continue?</string>
+    <string name="import_confirm">Import</string>
+    <string name="import_failed_text">The schedule link is broken or invalid.</string>
+
+    <string name="widget_until_end">left</string>
+    <string name="widget_until_lesson">to lesson</string>
+    <string name="widget_until_bell">to bell</string>
+    <string name="widget_lessons_over">Lessons are over</string>
+    <string name="widget_until_tomorrow">until tomorrow</string>
+    <string name="widget_last_at">last at %1$s</string>
+    <string name="widget_day_off">Day off</string>
+    <string name="widget_free_day">free day</string>
+    <string name="widget_break_minutes">break %1$d min</string>
+    <string name="widget_end_classes">end of classes</string>
+    <string name="widget_good_day">have a nice day</string>
+    <string name="widget_next_line">Next · %1$s %2$s</string>
+    <string name="widget_all_done">That’s all for today</string>
+    <string name="widget_no_lessons">No lessons</string>
+    <string name="widget_tomorrow_no_lessons">No lessons tomorrow</string>
+    <string name="widget_tomorrow_lessons_count">Lessons: %1$d</string>
+    <string name="widget_first_at">first at %1$s</string>
+    <string name="widget_in_at">at %1$s</string>
+    <string name="widget_today_at">Today at %1$s</string>
+    <string name="widget_next_day_at">%1$s, %2$s</string>
+    <string name="widget_tomorrow_label">Tomorrow</string>
+</resources>

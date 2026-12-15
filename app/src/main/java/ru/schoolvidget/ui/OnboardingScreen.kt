@@ -27,9 +27,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ru.schoolvidget.R
 import java.time.LocalTime
 
 @Composable
@@ -50,41 +52,41 @@ fun OnboardingScreen(
     ) {
         Spacer(Modifier.height(18.dp))
         Text(
-            text = "Школьный виджет",
+            text = stringResource(R.string.onboarding_title),
             color = Ink,
             fontSize = 30.sp,
             fontWeight = FontWeight.SemiBold,
             letterSpacing = (-0.5).sp,
         )
         Text(
-            text = "Расписание на сегодня, таймер до звонка и виджеты на рабочем столе.",
+            text = stringResource(R.string.onboarding_subtitle),
             color = Muted,
             fontSize = 13.sp,
             modifier = Modifier.padding(top = 6.dp),
         )
 
         Spacer(Modifier.height(22.dp))
-        FeatureLine("Расписание дня", "Уроки, время и кабинеты — всегда под рукой")
-        FeatureLine("Таймер до звонка", "Сколько осталось до перемены или конца урока")
-        FeatureLine("Три виджета", "1×2, 2×2 и 2×3 — в любом размере")
+        FeatureLine(stringResource(R.string.onboarding_feature1_title), stringResource(R.string.onboarding_feature1_text))
+        FeatureLine(stringResource(R.string.onboarding_feature2_title), stringResource(R.string.onboarding_feature2_text))
+        FeatureLine(stringResource(R.string.onboarding_feature3_title), stringResource(R.string.onboarding_feature3_text))
 
         Spacer(Modifier.height(26.dp))
         Text(
-            text = "НАСТРОИМ ЗВОНКИ",
+            text = stringResource(R.string.onboarding_bells_section),
             color = Dim,
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
             letterSpacing = 1.4.sp,
         )
         Text(
-            text = "Предметы потом замените в редакторе",
+            text = stringResource(R.string.onboarding_bells_hint),
             color = Faint,
             fontSize = 11.sp,
             modifier = Modifier.padding(top = 2.dp, bottom = 10.dp),
         )
 
         SettingCard(
-            title = "Первый урок",
+            title = stringResource(R.string.onboarding_first_lesson),
             value = start.toString(),
         ) {
             TimePickerDialog(
@@ -97,9 +99,9 @@ fun OnboardingScreen(
         }
 
         Spacer(Modifier.height(8.dp))
-        StepperCard("Длина урока", lessonMinutes, "мин") { lessonMinutes = (lessonMinutes + it).coerceIn(30, 60) }
+        StepperCard(stringResource(R.string.onboarding_lesson_length), lessonMinutes, stringResource(R.string.onboarding_minutes, lessonMinutes)) { lessonMinutes = (lessonMinutes + it).coerceIn(30, 60) }
         Spacer(Modifier.height(8.dp))
-        StepperCard("Перемена", breakMinutes, "мин") { breakMinutes = (breakMinutes + it).coerceIn(0, 30) }
+        StepperCard(stringResource(R.string.onboarding_break), breakMinutes, stringResource(R.string.onboarding_minutes, breakMinutes)) { breakMinutes = (breakMinutes + it).coerceIn(0, 30) }
 
         Spacer(Modifier.weight(1f))
 
@@ -107,10 +109,10 @@ fun OnboardingScreen(
             onClick = { onDone(start, lessonMinutes, breakMinutes) },
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("Начать", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.onboarding_start), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         }
         TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth()) {
-            Text("Оставить пример как есть", color = Dim, fontSize = 13.sp)
+            Text(stringResource(R.string.onboarding_skip), color = Dim, fontSize = 13.sp)
         }
     }
 }
@@ -165,7 +167,7 @@ private fun StepperCard(title: String, value: Int, unit: String, onDelta: (Int) 
         Text(title, color = InkSoft, fontSize = 14.sp, modifier = Modifier.weight(1f))
         StepButton("−") { onDelta(-5) }
         Text(
-            text = "$value $unit",
+            text = "$value",
             color = Ink,
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,

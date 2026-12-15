@@ -5,18 +5,24 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.Color
 import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
+import androidx.annotation.StringRes
 import ru.schoolvidget.R
 import ru.schoolvidget.data.Lesson
 import ru.schoolvidget.data.ScheduleStore
 import ru.schoolvidget.data.SettingsStore
+import ru.schoolvidget.data.WidgetConfigStore
+import ru.schoolvidget.data.WidgetMode
 import ru.schoolvidget.data.WidgetTheme
-import android.graphics.Color
 import ru.schoolvidget.logic.NowState
 import ru.schoolvidget.logic.ScheduleEngine
 import ru.schoolvidget.ui.MainActivity
+import java.time.DayOfWeek
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -24,8 +30,8 @@ import java.util.Locale
 
 internal object ScheduleWidgetRenderer {
 
-    private val RU = Locale("ru")
-    private val DATE_TITLE = DateTimeFormatter.ofPattern("EE · d MMM", RU)
+    private val locale: Locale
+        get() = Locale.getDefault()
 
     private const val ROW_COUNT = 7
 
@@ -74,7 +80,14 @@ internal object ScheduleWidgetRenderer {
 
     private fun palette(context: Context): Palette {
         val settings = SettingsStore.load(context)
-        return paletteFor(settings.theme, settings.accent)
+        val light = when (settings.theme) {
+            WidgetTheme.LIGHT -> true
+            WidgetTheme.DARK -> false
+            WidgetTheme.SYSTEM ->
+                (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                    Configuration.UI_MODE_NIGHT_YES
+        }
+        return paletteFor(if (light) WidgetTheme.LIGHT else WidgetTheme.DARK, settings.accent)
     }
 
     private fun paletteFor(theme: WidgetTheme, accent: Int): Palette {
@@ -119,8 +132,9 @@ internal object ScheduleWidgetRenderer {
         context: Context,
         layout: Int,
         now: LocalDateTime = LocalDateTime.now(),
+        mode: WidgetMode = WidgetMode.NOW,
     ): RemoteViews {
-        val model = buildModel(context, now.toLocalDate(), now)
+        val model = buildModel(context, now.toLocalDate(), now, mode)
         val palette = palette(context)
         val views = when (layout) {
             R.layout.widget_1x2 -> remoteOneByTwo(context, model, palette)
@@ -139,7 +153,8 @@ internal object ScheduleWidgetRenderer {
     )
 
     fun update(context: Context, manager: AppWidgetManager, widgetId: Int, layout: Int) {
-        manager.updateAppWidget(widgetId, buildViews(context, layout))
+        val mode = WidgetConfigStore.mode(context, widgetId)
+        manager.updateAppWidget(widgetId, buildViews(context, layout, mode = mode))
     }
 
     private data class RowModel(
@@ -150,6 +165,7 @@ internal object ScheduleWidgetRenderer {
     )
 
     private data class Model(
+        val mode: WidgetMode,
         val subject: String,
         val icon: Int,
         val hasCountdown: Boolean,
@@ -161,10 +177,36 @@ internal object ScheduleWidgetRenderer {
         val nextLine: String,
         val footNote: String,
         val rows: List<RowModel>,
-        val upcoming: List<String>,
     )
 
-    private fun buildModel(context: Context, date: LocalDate, now: LocalDateTime): Model {
+    private fun subjectTitle(context: Context, subject: ru.schoolvidget.data.Subject): String =
+        context.getString(subject.titleRes)
+
+    private fun dayShortRes(day: DayOfWeek): Int = when (day) {
+        DayOfWeek.MONDAY -> R.string.day_short_monday
+        DayOfWeek.TUESDAY -> R.string.day_short_tuesday
+        DayOfWeek.WEDNESDAY -> R.string.day_short_wednesday
+        DayOfWeek.THURSDAY -> R.string.day_short_thursday
+        DayOfWeek.FRIDAY -> R.string.day_short_friday
+        DayOfWeek.SATURDAY -> R.string.day_short_saturday
+        DayOfWeek.SUNDAY -> R.string.day_short_sunday
+    }
+
+    private fun dateTitle(date: LocalDate): String =
+        date.format(DateTimeFormatter.ofPattern("EE · d MMM", locale)).uppercase(locale)
+
+    private fun buildModel(
+        context: Context,
+        date: LocalDate,
+        now: LocalDateTime,
+        mode: WidgetMode,
+    ): Model = when (mode) {
+        WidgetMode.NOW -> buildNowModel(context, date, now)
+        WidgetMode.NEXT -> buildNextModel(context, date, now)
+        WidgetMode.TOMORROW -> buildTomorrowModel(context, date)
+    }
+
+    private fun buildNowModel(context: Context, date: LocalDate, now: LocalDateTime): Model {
         val week = ScheduleStore.load(context)
         val lessons = week.forDate(date)
         val state = ScheduleEngine.resolve(week, date, now.toLocalTime())
@@ -179,37 +221,37 @@ internal object ScheduleWidgetRenderer {
         when (state) {
             is NowState.LessonNow -> {
                 val lesson = state.lesson
-                subject = lesson.subject.title
+                subject = subjectTitle(context, lesson.subject)
                 icon = lesson.subject.icon
-                label = "до конца"
-                detail = "до ${lesson.end}"
+                label = context.getString(R.string.widget_until_end)
+                detail = context.getString(R.string.widget_in_at, lesson.end)
                 progress = (state.progress * 100).toInt()
             }
             is NowState.BreakNow -> {
-                subject = state.next.subject.title
+                subject = subjectTitle(context, state.next.subject)
                 icon = state.next.subject.icon
-                label = "до урока"
-                detail = "в ${state.next.start}"
+                label = context.getString(R.string.widget_until_lesson)
+                detail = context.getString(R.string.widget_in_at, state.next.start)
             }
             is NowState.BeforeSchool -> {
-                subject = state.next.subject.title
+                subject = subjectTitle(context, state.next.subject)
                 icon = state.next.subject.icon
-                label = "до звонка"
-                detail = "в ${state.next.start}"
+                label = context.getString(R.string.widget_until_bell)
+                detail = context.getString(R.string.widget_in_at, state.next.start)
             }
             is NowState.AfterSchool -> {
-                subject = "Уроки закончились"
+                subject = context.getString(R.string.widget_lessons_over)
                 icon = state.last.subject.icon
-                label = "до завтра"
-                detail = "последний в ${state.last.end}"
+                label = context.getString(R.string.widget_until_tomorrow)
+                detail = context.getString(R.string.widget_last_at, state.last.end)
                 progress = 100
                 hasCountdown = false
             }
             is NowState.DayOff -> {
-                subject = "Выходной"
+                subject = context.getString(R.string.widget_day_off)
                 icon = state.next?.subject?.icon ?: R.drawable.ic_school_schedule
-                label = "свободный день"
-                detail = state.nextDay.format(DateTimeFormatter.ofPattern("EEEE", RU))
+                label = context.getString(R.string.widget_free_day)
+                detail = state.nextDay.format(DateTimeFormatter.ofPattern("EEEE", locale))
                 hasCountdown = false
             }
         }
@@ -231,23 +273,30 @@ internal object ScheduleWidgetRenderer {
 
         val footNote = when (state) {
             is NowState.LessonNow -> nextLesson?.let {
-                "перемена ${java.time.Duration.between(state.lesson.end, it.start).toMinutes()} мин"
-            } ?: "конец занятий"
-            is NowState.BreakNow -> "перемена ${state.breakMinutes} мин"
-            is NowState.AfterSchool, is NowState.DayOff -> "хорошего дня"
+                context.getString(
+                    R.string.widget_break_minutes,
+                    Duration.between(state.lesson.end, it.start).toMinutes().toInt(),
+                )
+            } ?: context.getString(R.string.widget_end_classes)
+            is NowState.BreakNow -> context.getString(
+                R.string.widget_break_minutes,
+                state.breakMinutes.toInt(),
+            )
+            is NowState.AfterSchool, is NowState.DayOff -> context.getString(R.string.widget_good_day)
             else -> ""
         }
 
         val rows = lessons.take(ROW_COUNT).mapIndexed { index, lesson ->
             RowModel(
                 time = lesson.start.toString(),
-                title = lesson.subject.title,
+                title = subjectTitle(context, lesson.subject),
                 icon = lesson.subject.icon,
                 active = index == activeIndex,
             )
         }
 
         return Model(
+            mode = WidgetMode.NOW,
             subject = subject,
             icon = icon,
             hasCountdown = hasCountdown,
@@ -255,13 +304,173 @@ internal object ScheduleWidgetRenderer {
             label = label,
             detail = detail,
             progress = progress,
-            dateTitle = date.format(DATE_TITLE).uppercase(RU),
-            nextLine = nextLesson?.let { "Далее · ${it.subject.title} ${it.start}" }
-                ?: "На сегодня всё",
+            dateTitle = dateTitle(date),
+            nextLine = nextLesson?.let {
+                context.getString(
+                    R.string.widget_next_line,
+                    subjectTitle(context, it.subject),
+                    it.start.toString(),
+                )
+            } ?: context.getString(R.string.widget_all_done),
             footNote = footNote,
             rows = rows,
-            upcoming = lessons.drop(startIndex).take(7)
-                .map { "${it.start}  ${it.subject.title}" },
+        )
+    }
+
+    private fun buildNextModel(context: Context, date: LocalDate, now: LocalDateTime): Model {
+        val week = ScheduleStore.load(context)
+        val todayLessons = week.forDate(date)
+        val state = ScheduleEngine.resolve(week, date, now.toLocalTime())
+
+        var nextLesson: Lesson? = null
+        var nextDate = date
+        var nextIndexInDay = 0
+        var upcoming: List<Lesson> = emptyList()
+
+        when (state) {
+            is NowState.LessonNow -> {
+                val idx = state.index
+                if (idx < todayLessons.size) {
+                    nextLesson = todayLessons[idx]
+                    nextIndexInDay = idx
+                    upcoming = todayLessons.drop(idx)
+                } else {
+                    nextDate = week.nextSchoolDay(date)
+                    val list = week.forDate(nextDate)
+                    nextLesson = list.firstOrNull()
+                    upcoming = list
+                }
+            }
+            is NowState.BreakNow -> {
+                nextLesson = state.next
+                nextIndexInDay = state.nextIndex - 1
+                upcoming = todayLessons.drop(nextIndexInDay)
+            }
+            is NowState.BeforeSchool -> {
+                nextLesson = state.next
+                nextIndexInDay = state.index - 1
+                upcoming = todayLessons.drop(nextIndexInDay)
+            }
+            is NowState.AfterSchool, is NowState.DayOff -> {
+                nextDate = when (state) {
+                    is NowState.DayOff -> state.nextDay
+                    else -> week.nextSchoolDay(date)
+                }
+                val list = week.forDate(nextDate)
+                nextLesson = list.firstOrNull()
+                upcoming = list
+            }
+        }
+
+        val hasNext = nextLesson != null
+        val sameDay = nextDate == date
+        val remaining = if (sameDay && nextLesson != null) {
+            Duration.between(now.toLocalTime(), nextLesson.start).toMillis().coerceAtLeast(0L)
+        } else 0L
+        val hasCountdown = sameDay && hasNext && remaining > 0
+
+        val subject = if (nextLesson != null) {
+            subjectTitle(context, nextLesson.subject)
+        } else {
+            context.getString(R.string.widget_no_lessons)
+        }
+        val icon = nextLesson?.subject?.icon ?: R.drawable.ic_school_schedule
+        val label = if (hasNext) {
+            context.getString(R.string.widget_until_lesson)
+        } else {
+            context.getString(R.string.widget_free_day)
+        }
+        val detail = if (nextLesson == null) {
+            ""
+        } else if (sameDay) {
+            context.getString(R.string.widget_in_at, nextLesson.start)
+        } else {
+            context.getString(R.string.widget_in_at, nextLesson.start) + " · " +
+                context.getString(dayShortRes(nextDate.dayOfWeek))
+        }
+
+        val rows = upcoming.take(ROW_COUNT).mapIndexed { index, lesson ->
+            RowModel(
+                time = lesson.start.toString(),
+                title = subjectTitle(context, lesson.subject),
+                icon = lesson.subject.icon,
+                active = index == 0,
+            )
+        }
+
+        val nextLine = when {
+            nextLesson == null -> context.getString(R.string.widget_all_done)
+            sameDay -> context.getString(R.string.widget_today_at, nextLesson.start)
+            else -> context.getString(
+                R.string.widget_next_day_at,
+                nextDate.format(DateTimeFormatter.ofPattern("EEEE", locale)),
+                nextLesson.start.toString(),
+            )
+        }
+
+        val dayName = nextDate.format(DateTimeFormatter.ofPattern("EEEE", locale))
+
+        return Model(
+            mode = WidgetMode.NEXT,
+            subject = subject,
+            icon = icon,
+            hasCountdown = hasCountdown,
+            remainingMillis = remaining,
+            label = label,
+            detail = detail,
+            progress = null,
+            dateTitle = dateTitle(nextDate),
+            nextLine = nextLine,
+            footNote = if (hasNext && !sameDay) dayName else "",
+            rows = rows,
+        )
+    }
+
+    private fun buildTomorrowModel(context: Context, date: LocalDate): Model {
+        val week = ScheduleStore.load(context)
+        val tomorrow = date.plusDays(1)
+        val lessons = week.forDate(tomorrow)
+        val first = lessons.firstOrNull()
+        val hasLessons = lessons.isNotEmpty()
+
+        val subject = if (first != null) {
+            subjectTitle(context, first.subject)
+        } else {
+            context.getString(R.string.widget_tomorrow_no_lessons)
+        }
+        val icon = first?.subject?.icon ?: R.drawable.ic_school_schedule
+        val detail = if (first != null) {
+            context.getString(R.string.widget_first_at, first.start)
+        } else {
+            ""
+        }
+        val rows = lessons.take(ROW_COUNT).map { lesson ->
+            RowModel(
+                time = lesson.start.toString(),
+                title = subjectTitle(context, lesson.subject),
+                icon = lesson.subject.icon,
+                active = false,
+            )
+        }
+        val nextLine = if (hasLessons) {
+            context.getString(R.string.widget_tomorrow_lessons_count, lessons.size)
+        } else {
+            context.getString(R.string.widget_tomorrow_no_lessons)
+        }
+
+        return Model(
+            mode = WidgetMode.TOMORROW,
+            subject = subject,
+            icon = icon,
+            hasCountdown = false,
+            remainingMillis = 0L,
+            label = context.getString(R.string.widget_tomorrow_label),
+            detail = detail,
+            progress = null,
+            dateTitle = dateTitle(tomorrow),
+            nextLine = nextLine,
+            footNote = tomorrow.format(DateTimeFormatter.ofPattern("EEEE", locale)),
+            rows = rows,
         )
     }
 
@@ -270,7 +479,12 @@ internal object ScheduleWidgetRenderer {
         views.setInt(R.id.widget_root, "setBackgroundResource", palette.background)
         views.setImageViewResource(R.id.iv_icon, model.icon)
         views.setInt(R.id.iv_icon, "setColorFilter", palette.accent)
-        views.setTextViewText(R.id.tv_subject, model.subject)
+        val subjectText = if (model.mode != WidgetMode.NOW && !model.hasCountdown && model.detail.isNotEmpty()) {
+            "${model.subject} · ${model.detail}"
+        } else {
+            model.subject
+        }
+        views.setTextViewText(R.id.tv_subject, subjectText)
         views.setTextColor(R.id.tv_subject, palette.text)
         setCountdown(views, R.id.chrono, model, palette)
         return views

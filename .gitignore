@@ -10,3 +10,6 @@ captures/
 
 .gigatool/
 icons-svg/
+
+*.keystore
+.kotlin/

@@ -2,7 +2,7 @@ package ru.schoolvidget.data
 
 import android.content.Context
 
-enum class WidgetTheme { DARK, LIGHT }
+enum class WidgetTheme { DARK, LIGHT, SYSTEM }
 
 data class AppSettings(
     val accentIndex: Int = 0,
@@ -23,10 +23,6 @@ data class AppSettings(
             0xFFA78BFA.toInt(),
             0xFF8B96AB.toInt(),
             0xFFFFFFFF.toInt(),
-        )
-        val ACCENT_NAMES = listOf(
-            "Лаванда", "Синий", "Зелёный", "Оранжевый", "Розовый", "Фиолетовый",
-            "Серый", "Белый",
         )
     }
 }

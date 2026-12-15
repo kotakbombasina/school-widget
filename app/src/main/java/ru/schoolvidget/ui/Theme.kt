@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import ru.schoolvidget.data.Subject
 
 @Immutable
 data class AppColors(
@@ -91,6 +93,10 @@ val Surface1: Color
 
 val Surface2: Color
     @Composable get() = LocalAppColors.current.surface2
+
+val Subject.title: String
+    @Composable
+    get() = stringResource(titleRes)
 
 @Composable
 fun SchoolVidgetTheme(

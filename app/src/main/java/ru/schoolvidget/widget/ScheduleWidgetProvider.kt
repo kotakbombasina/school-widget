@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.os.Bundle
 import ru.schoolvidget.R
+import ru.schoolvidget.data.WidgetConfigStore
 
 abstract class BaseScheduleWidgetProvider : AppWidgetProvider() {
 
@@ -28,6 +29,10 @@ abstract class BaseScheduleWidgetProvider : AppWidgetProvider() {
         newOptions: Bundle,
     ) {
         ScheduleWidgetRenderer.update(context, appWidgetManager, appWidgetId, layoutId)
+    }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        appWidgetIds.forEach { WidgetConfigStore.remove(context, it) }
     }
 
     override fun onEnabled(context: Context) {

@@ -29,10 +29,10 @@ object LessonNotifier {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL,
-                "Текущий урок",
+                context.getString(R.string.notify_channel_name),
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "Постоянное уведомление: какой урок идёт и сколько до звонка"
+                description = context.getString(R.string.notify_channel_desc)
                 setShowBadge(false)
                 setSound(null, null)
                 enableVibration(false)
@@ -66,18 +66,26 @@ object LessonNotifier {
 
         when (state) {
             is NowState.LessonNow -> {
-                title = state.lesson.subject.title
-                text = "идёт до ${state.lesson.end}"
+                title = context.getString(state.lesson.subject.titleRes)
+                text = context.getString(R.string.notify_until_end, state.lesson.end.toString())
                 target = LocalDateTime.of(now.toLocalDate(), state.lesson.end)
             }
             is NowState.BreakNow -> {
-                title = "Перемена"
-                text = "${state.next.subject.title} в ${state.next.start}"
+                title = context.getString(R.string.main_break)
+                text = context.getString(
+                    R.string.notify_next_in,
+                    context.getString(state.next.subject.titleRes),
+                    state.next.start.toString(),
+                )
                 target = LocalDateTime.of(now.toLocalDate(), state.next.start)
             }
             is NowState.BeforeSchool -> {
-                title = "Скоро первый урок"
-                text = "${state.next.subject.title} в ${state.next.start}"
+                title = context.getString(R.string.notify_before_school)
+                text = context.getString(
+                    R.string.notify_next_in,
+                    context.getString(state.next.subject.titleRes),
+                    state.next.start.toString(),
+                )
                 target = LocalDateTime.of(now.toLocalDate(), state.next.start)
             }
             else -> {

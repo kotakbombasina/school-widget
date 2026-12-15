@@ -6,4 +6,197 @@
     <string name="widget_description_2x2">Текущий урок, таймер и следующий урок</string>
     <string name="widget_description_2x3">Текущий урок и ближайшие уроки дня</string>
 
+    <string name="subject_russian">Русский язык</string>
+    <string name="subject_literature">Литература</string>
+    <string name="subject_english">Английский язык</string>
+    <string name="subject_algebra">Алгебра</string>
+    <string name="subject_geometry">Геометрия</string>
+    <string name="subject_probability">Вероятность</string>
+    <string name="subject_informatics">Информатика</string>
+    <string name="subject_history">История</string>
+    <string name="subject_geography">География</string>
+    <string name="subject_physics">Физика</string>
+    <string name="subject_chemistry">Химия</string>
+    <string name="subject_biology">Биология</string>
+    <string name="subject_obzr">ОБЗР</string>
+    <string name="subject_labor">Труд</string>
+    <string name="subject_pe">Физическая культура</string>
+    <string name="subject_music">Музыка</string>
+    <string name="subject_important_talk">Разговор о важном</string>
+    <string name="subject_class_hour">Классный час</string>
+    <string name="subject_russia_horizons">Россия — мои горизонты</string>
+
+    <string-array name="accent_names">
+        <item>Лаванда</item>
+        <item>Синий</item>
+        <item>Зелёный</item>
+        <item>Оранжевый</item>
+        <item>Розовый</item>
+        <item>Фиолетовый</item>
+        <item>Серый</item>
+        <item>Белый</item>
+    </string-array>
+
+    <string name="theme_title">Тема</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_system">Как в системе</string>
+
+    <string name="settings_title">Настройки</string>
+    <string name="settings_accent_title">Акцентный цвет</string>
+    <string name="settings_notifications">Уведомление об уроке</string>
+    <string name="settings_on">Включено</string>
+    <string name="settings_off">Выключено</string>
+    <string name="settings_editor_title">Редактор расписания</string>
+    <string name="settings_share_qr_title">Поделиться расписанием</string>
+    <string name="settings_share_qr_value">QR</string>
+    <string name="settings_copy_link">Скопировать ссылку</string>
+    <string name="settings_link_copied">Ссылка скопирована</string>
+    <string name="settings_import_qr">Загрузить по QR</string>
+    <string name="settings_scan_prompt">Наведите на QR с расписанием</string>
+    <string name="settings_github">GitHub</string>
+    <string name="settings_reset_title">Сбросить расписание</string>
+    <string name="settings_version">Версия %1$s</string>
+    <string name="settings_author">Школьный виджет by Kotobomba | tt: kotakbombasina</string>
+    <string name="settings_dialog_close">Закрыть</string>
+    <string name="settings_qr_title">Расписание в QR</string>
+    <string name="settings_qr_hint">Сканируется в этом же приложении: Настройки → «Загрузить по QR»</string>
+    <string name="error_title">Не получилось</string>
+    <string name="settings_import_failed">Это не QR с расписанием Школьного виджета.</string>
+    <string name="common_ok">Понятно</string>
+    <string name="settings_reset_confirm_title">Сбросить расписание?</string>
+    <string name="settings_reset_confirm_text">Все уроки и время заменятся примером. Отменить это нельзя.</string>
+    <string name="common_reset">Сбросить</string>
+    <string name="common_cancel">Отмена</string>
+    <string name="settings_widgets_section">Виджеты на рабочем столе</string>
+    <string name="settings_widgets_empty">На рабочем столе нет виджетов «Школьный виджет».</string>
+    <string name="settings_widget_item">Виджет №%1$d · %2$s</string>
+    <string name="widget_size_1x2">1×2</string>
+    <string name="widget_size_2x2">2×2</string>
+    <string name="widget_size_2x3">2×3</string>
+    <string name="widget_mode_title">Тип виджета</string>
+    <string name="widget_mode_now">Сейчас</string>
+    <string name="widget_mode_next">Следующий урок</string>
+    <string name="widget_mode_tomorrow">Завтра</string>
+
+    <string name="tab_editor">Редактор</string>
+    <string name="main_home">Главная</string>
+    <string name="main_today">Сегодня</string>
+    <string name="main_week">Неделя</string>
+    <string name="main_schedule">Расписание</string>
+    <string name="main_now">сейчас</string>
+    <string name="main_min_to_end">мин до конца</string>
+    <string name="main_min_to_lesson">мин до урока</string>
+    <string name="main_min_to_bell">мин до звонка</string>
+    <string name="main_until_tomorrow">до завтра</string>
+    <string name="main_free_day">свободный день</string>
+    <string name="main_lessons_over">Уроки закончились</string>
+    <string name="main_day_off">Сегодня выходной</string>
+    <string name="main_break">Перемена</string>
+    <string name="main_soon_lesson">Скоро начало</string>
+    <string name="main_next_prefix">Далее · </string>
+    <string name="main_break_minutes">перемена %1$d мин</string>
+    <string name="main_lesson_number_and_time">%1$d-й · %2$s</string>
+    <string name="main_last_lesson">Последний — %1$s</string>
+    <string name="main_next_lesson_subtitle">Следующий — %1$s в %2$s</string>
+    <string name="main_first_lesson_subtitle">Первый урок — %1$s</string>
+    <string name="main_nearest_lesson">Ближайший урок — %1$s</string>
+    <string name="main_rest">Отдыхаем</string>
+    <string name="main_no_lessons">нет уроков</string>
+
+    <string name="day_monday">Понедельник</string>
+    <string name="day_tuesday">Вторник</string>
+    <string name="day_wednesday">Среда</string>
+    <string name="day_thursday">Четверг</string>
+    <string name="day_friday">Пятница</string>
+    <string name="day_saturday">Суббота</string>
+    <string name="day_sunday">Воскресенье</string>
+    <string name="day_short_monday">Пн</string>
+    <string name="day_short_tuesday">Вт</string>
+    <string name="day_short_wednesday">Ср</string>
+    <string name="day_short_thursday">Чт</string>
+    <string name="day_short_friday">Пт</string>
+    <string name="day_short_saturday">Сб</string>
+    <string name="day_short_sunday">Вс</string>
+
+    <string name="onboarding_title">Школьный виджет</string>
+    <string name="onboarding_subtitle">Расписание на сегодня, таймер до звонка и виджеты на рабочем столе.</string>
+    <string name="onboarding_feature1_title">Расписание дня</string>
+    <string name="onboarding_feature1_text">Уроки, время и кабинеты — всегда под рукой</string>
+    <string name="onboarding_feature2_title">Таймер до звонка</string>
+    <string name="onboarding_feature2_text">Сколько осталось до перемены или конца урока</string>
+    <string name="onboarding_feature3_title">Три виджета</string>
+    <string name="onboarding_feature3_text">1×2, 2×2 и 2×3 — в любом размере</string>
+    <string name="onboarding_bells_section">НАСТРОИМ ЗВОНКИ</string>
+    <string name="onboarding_bells_hint">Предметы потом замените в редакторе</string>
+    <string name="onboarding_first_lesson">Первый урок</string>
+    <string name="onboarding_lesson_length">Длина урока</string>
+    <string name="onboarding_break">Перемена</string>
+    <string name="onboarding_start">Начать</string>
+    <string name="onboarding_skip">Оставить пример как есть</string>
+    <string name="onboarding_minutes">%1$d мин</string>
+
+    <string name="editor_title">Расписание</string>
+    <string name="editor_subtitle">Изменения сохраняются сразу</string>
+    <string name="editor_copy_day">Копировать день</string>
+    <string name="editor_apply_time">Время ко всем дням</string>
+    <string name="editor_undo">Отменить</string>
+    <string name="editor_reset">Сбросить</string>
+    <string name="editor_empty_day">В этот день уроков нет. Добавьте первый.</string>
+    <string name="editor_add_lesson">Добавить урок</string>
+    <string name="editor_new_lesson">Новый урок</string>
+    <string name="editor_lesson_number">Урок №%1$d</string>
+    <string name="editor_subject">Предмет</string>
+    <string name="editor_start">Начало</string>
+    <string name="editor_end">Конец</string>
+    <string name="editor_room">Кабинет</string>
+    <string name="editor_delete">Удалить урок</string>
+    <string name="editor_duplicate">Дублировать</string>
+    <string name="editor_move_up">Выше</string>
+    <string name="editor_move_down">Ниже</string>
+    <string name="editor_save">Сохранить</string>
+    <string name="editor_no_room">без кабинета</string>
+    <string name="editor_copy_title">Копировать день</string>
+    <string name="editor_copy_empty">В «%1$s» нет уроков — копировать нечего.</string>
+    <string name="editor_copy_hint">Уроки из «%1$s» заменят расписание выбранного дня.</string>
+    <string name="editor_overlap_title">Уроки пересекаются</string>
+    <string name="editor_overlap_text">Новый урок пересекается с «%1$s» (%2$s–%3$s). Всё равно сохранить?</string>
+    <string name="editor_overlap_confirm">Сохранить всё равно</string>
+    <string name="editor_overlap_edit">Исправить</string>
+    <string name="editor_apply_time_title">Применить время ко всем дням?</string>
+    <string name="editor_apply_time_text">Первый урок — %1$s, урок — %2$d мин, перемена — %3$d мин. Время во всех днях будет пересчитано по этому шаблону.</string>
+    <string name="editor_apply_time_confirm">Применить</string>
+
+    <string name="notify_channel_name">Текущий урок</string>
+    <string name="notify_channel_desc">Постоянное уведомление: какой урок идёт и сколько до звонка</string>
+    <string name="notify_until_end">идёт до %1$s</string>
+    <string name="notify_next_in">%1$s в %2$s</string>
+    <string name="notify_before_school">Скоро первый урок</string>
+
+    <string name="import_title">Загрузить расписание?</string>
+    <string name="import_text">Присланное расписание заменит текущее. Продолжить?</string>
+    <string name="import_confirm">Загрузить</string>
+    <string name="import_failed_text">Ссылка на расписание повреждена или не подходит.</string>
+
+    <string name="widget_until_end">до конца</string>
+    <string name="widget_until_lesson">до урока</string>
+    <string name="widget_until_bell">до звонка</string>
+    <string name="widget_lessons_over">Уроки закончились</string>
+    <string name="widget_until_tomorrow">до завтра</string>
+    <string name="widget_last_at">последний в %1$s</string>
+    <string name="widget_day_off">Выходной</string>
+    <string name="widget_free_day">свободный день</string>
+    <string name="widget_break_minutes">перемена %1$d мин</string>
+    <string name="widget_end_classes">конец занятий</string>
+    <string name="widget_good_day">хорошего дня</string>
+    <string name="widget_next_line">Далее · %1$s %2$s</string>
+    <string name="widget_all_done">На сегодня всё</string>
+    <string name="widget_no_lessons">Нет уроков</string>
+    <string name="widget_tomorrow_no_lessons">Завтра уроков нет</string>
+    <string name="widget_tomorrow_lessons_count">Уроков: %1$d</string>
+    <string name="widget_first_at">первый в %1$s</string>
+    <string name="widget_in_at">в %1$s</string>
+    <string name="widget_today_at">Сегодня в %1$s</string>
+    <string name="widget_next_day_at">%1$s, %2$s</string>
+    <string name="widget_tomorrow_label">Завтра</string>
 </resources>
